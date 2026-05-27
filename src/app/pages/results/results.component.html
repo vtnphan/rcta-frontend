@@ -1,0 +1,438 @@
+<!-- ╔══════════════════════════════════════════════════════════════════╗ -->
+<!-- ║  RCTA — Validation Results Page                                  ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════════╝ -->
+
+<!-- ── Header ───────────────────────────────────────────────────────── -->
+<header class="sticky top-0 z-30 bg-slate-900 shadow-md px-6 py-4 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div class="w-9 h-9 rounded-xl bg-teal-500 flex items-center justify-center">
+      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      </svg>
+    </div>
+    <span class="text-white font-bold text-lg tracking-tight">RCTA · Validation Results</span>
+  </div>
+  <nav class="flex gap-4">
+    <a routerLink="/" class="text-slate-300 hover:text-teal-400 text-sm font-medium transition">← Workspace</a>
+  </nav>
+</header>
+
+<!-- ── Main content ─────────────────────────────────────────────────── -->
+<main class="min-h-screen bg-slate-950 text-slate-200 p-6 space-y-6">
+
+  <!-- ── Dataset selector card ─────────────────────────────────────── -->
+  <section class="bg-slate-900 rounded-2xl border border-slate-700 p-6">
+    <h2 class="text-teal-400 font-semibold text-base mb-4">1 · Select Preprocessed Dataset</h2>
+
+    <!-- Toggle: dropdown vs manual path -->
+    <div class="flex items-center gap-3 mb-4">
+      <label class="flex items-center gap-2 cursor-pointer text-sm">
+        <input type="radio" [(ngModel)]="useCustomPath" [value]="false" class="accent-teal-500" />
+        <span>Choose from temp_data/</span>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer text-sm">
+        <input type="radio" [(ngModel)]="useCustomPath" [value]="true" class="accent-teal-500" />
+        <span>Enter custom path</span>
+      </label>
+    </div>
+
+    <!-- Dropdown -->
+    <div *ngIf="!useCustomPath">
+      <div *ngIf="availableDatasets.length === 0" class="text-slate-400 text-sm italic mb-2">
+        No preprocessed datasets found. Start the backend or enter a path manually.
+      </div>
+      <select *ngIf="availableDatasets.length > 0"
+        [(ngModel)]="selectedPath"
+        class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option *ngFor="let ds of availableDatasets" [value]="ds.path">
+          {{ ds.filename }}  ({{ ds.size_mb }} MB)
+        </option>
+      </select>
+    </div>
+
+    <!-- Manual path -->
+    <div *ngIf="useCustomPath">
+      <input type="text" [(ngModel)]="customPath" placeholder="/absolute/path/to/file_preprocessed.h5ad"
+        class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 text-sm font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+    </div>
+
+    <!-- Error -->
+    <p *ngIf="error && !isRunning" class="mt-3 text-red-400 text-sm font-medium">⚠ {{ error }}</p>
+
+    <!-- Run button -->
+    <button (click)="runValidation()"
+      [disabled]="isRunning"
+      class="mt-4 w-full sm:w-auto px-6 py-2.5 rounded-xl font-semibold text-sm transition
+             bg-teal-500 hover:bg-teal-400 text-slate-900
+             disabled:opacity-50 disabled:cursor-not-allowed">
+      <span *ngIf="!isRunning">▶ Run Validation (All 4 Models)</span>
+      <span *ngIf="isRunning" class="flex items-center gap-2">
+        <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+        </svg>
+        Running…
+      </span>
+    </button>
+  </section>
+
+  <!-- ── Progress card (visible while running) ────────────────────── -->
+  <section *ngIf="isRunning || logs.length > 0" class="bg-slate-900 rounded-2xl border border-slate-700 p-6">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-sm font-semibold text-slate-300">Progress</span>
+      <span class="text-teal-400 font-mono text-sm">{{ progress }}%</span>
+    </div>
+    <div class="w-full bg-slate-700 rounded-full h-2 mb-4">
+      <div class="bg-teal-500 h-2 rounded-full transition-all duration-500"
+           [style.width.%]="progress"></div>
+    </div>
+    <div class="bg-slate-800 rounded-xl p-3 max-h-32 overflow-y-auto space-y-1">
+      <p *ngFor="let log of logs" class="text-xs font-mono text-slate-400">{{ log }}</p>
+    </div>
+  </section>
+
+  <!-- ────────────────────────────────────────────────────────────────
+       RESULTS (visible once job completes)
+  ──────────────────────────────────────────────────────────────────── -->
+  <ng-container *ngIf="results">
+
+    <!-- ── Validation target banner ────────────────────────────────── -->
+    <div class="bg-teal-900/40 border border-teal-700/50 rounded-2xl p-4 text-sm text-teal-300 flex items-start gap-3">
+      <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <div>
+        <span class="font-semibold">Validation target: </span>
+        <span class="font-mono">{{ results.validation_target?.cluster_id }}</span>
+        &nbsp;·&nbsp;{{ results.validation_target?.n_cells }} cells
+        &nbsp;·&nbsp;{{ (results.validation_target?.fraction_pct | number:'1.1-1') }}% of dataset
+        <br/>
+        <span class="text-teal-400/70">Best model: <strong>{{ bestModel() }}</strong></span>
+      </div>
+    </div>
+
+    <!-- ── Target cluster UMAP verification ──────────────────────────── -->
+    <ng-container *ngIf="results.validation_target?.cluster_check?.umap_png">
+      <section class="bg-slate-900 rounded-2xl border border-slate-700 p-4">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3">
+          Target Cluster Verification — Leiden {{ results.validation_target?.cluster_id }}
+          <span class="ml-2 text-xs font-normal"
+                [class.text-emerald-400]="results.validation_target?.cluster_check?.compact"
+                [class.text-amber-400]="!results.validation_target?.cluster_check?.compact">
+            {{ results.validation_target?.cluster_check?.compact ? '✓ Compact' : '⚠ Spans multiple clusters' }}
+          </span>
+          <span class="ml-2 text-xs font-normal text-slate-400">
+            · Dominant type: {{ results.validation_target?.cluster_check?.dominant_cell_type }}
+          </span>
+        </h3>
+        <img [src]="'data:image/png;base64,' + results.validation_target!.cluster_check!.umap_png"
+             alt="Target cluster UMAP verification"
+             class="w-full rounded-xl border border-slate-700" />
+      </section>
+    </ng-container>
+
+    <!-- ── Tab bar ──────────────────────────────────────────────────── -->
+    <div class="flex gap-2 border-b border-slate-700">
+      <button *ngFor="let t of [
+        {key:'overview',      label:'Overview'},
+        {key:'roc',           label:'ROC Curves'},
+        {key:'confusion',     label:'Confusion Matrices'},
+        {key:'fractions',     label:'Per-Fraction'},
+        {key:'summary_plots', label:'Summary Plots'}
+      ]"
+        (click)="activeTab = $any(t.key)"
+        [class.border-teal-400]="activeTab === t.key"
+        [class.text-teal-400]="activeTab === t.key"
+        [class.border-transparent]="activeTab !== t.key"
+        [class.text-slate-400]="activeTab !== t.key"
+        class="px-4 py-2.5 text-sm font-medium border-b-2 transition-colors hover:text-slate-200">
+        {{ t.label }}
+      </button>
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════════════════════╗
+         ║  TAB: Overview — Summary comparison table                   ║
+         ╚══════════════════════════════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'overview'">
+      <div class="overflow-x-auto rounded-2xl border border-slate-700">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-800 text-slate-400 text-xs uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Model</th>
+              <th class="px-4 py-3 text-center">AUROC</th>
+              <th class="px-4 py-3 text-center">F1</th>
+              <th class="px-4 py-3 text-center">Precision</th>
+              <th class="px-4 py-3 text-center">Recall</th>
+              <th class="px-4 py-3 text-center">Specificity</th>
+              <th class="px-4 py-3 text-center">Bal. Accuracy</th>
+              <th class="px-4 py-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            <tr *ngFor="let row of summaryRows"
+                class="hover:bg-slate-800/60 transition">
+              <td class="px-4 py-3 font-semibold text-slate-200">{{ row.model }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.auroc)">{{ fmt(row.auroc) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.f1)">{{ fmt(row.f1) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.precision)">{{ fmt(row.precision) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.recall)">{{ fmt(row.recall) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.specificity)">{{ fmt(row.specificity) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.balanced_accuracy)">{{ fmt(row.balanced_accuracy) }}</td>
+              <td class="px-4 py-3 text-center">
+                <span *ngIf="row.status === 'success'"
+                      class="px-2 py-0.5 rounded-full text-xs bg-emerald-900/60 text-emerald-400">success</span>
+                <span *ngIf="row.status !== 'success'"
+                      class="px-2 py-0.5 rounded-full text-xs bg-slate-700 text-slate-400">{{ row.status }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Model cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-2">
+        <div *ngFor="let m of MODEL_KEYS"
+             class="bg-slate-900 rounded-2xl border border-slate-700 p-4 space-y-2">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-3 h-3 rounded-full flex-shrink-0" [style.background]="m.color"></div>
+            <span class="text-sm font-semibold text-slate-200">{{ m.label }}</span>
+          </div>
+          <ng-container *ngIf="getCanonical(m.key) as r; else unavailCard">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">AUROC</span>
+              <span class="font-mono" [class]="metricColor(r.auroc)">{{ fmt(r.auroc) }}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">F1</span>
+              <span class="font-mono" [class]="metricColor(r.f1)">{{ fmt(r.f1) }}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Recall</span>
+              <span class="font-mono" [class]="metricColor(r.recall)">{{ fmt(r.recall) }}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Precision</span>
+              <span class="font-mono" [class]="metricColor(r.precision)">{{ fmt(r.precision) }}</span>
+            </div>
+          </ng-container>
+          <ng-template #unavailCard>
+            <span class="text-xs text-slate-500 italic">Not available</span>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ╔══════════════════════════════════════════════════════════════╗
+         ║  TAB: ROC Curves                                            ║
+         ╚══════════════════════════════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'roc'">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div *ngFor="let m of MODEL_KEYS"
+             class="bg-slate-900 rounded-2xl border border-slate-700 p-4">
+          <p class="text-sm font-semibold text-slate-300 mb-2">{{ m.label }}</p>
+          <ng-container *ngIf="getCanonical(m.key) as r; else noRoc">
+            <svg viewBox="0 0 220 220" class="w-full" xmlns="http://www.w3.org/2000/svg">
+              <!-- axes -->
+              <line x1="0" y1="0" x2="0" y2="220" stroke="#475569" stroke-width="1"/>
+              <line x1="0" y1="220" x2="220" y2="220" stroke="#475569" stroke-width="1"/>
+              <!-- diagonal reference -->
+              <line x1="0" y1="220" x2="220" y2="0" stroke="#475569" stroke-width="1" stroke-dasharray="4 3"/>
+              <!-- ROC curve -->
+              <path [attr.d]="getRocPath(m.key)" fill="none" [attr.stroke]="m.color" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- AUROC label -->
+              <text x="10" y="20" fill="#94a3b8" font-size="11" font-family="monospace">
+                AUC={{ fmt(r.auroc) }}
+              </text>
+              <!-- axis labels -->
+              <text x="90" y="218" fill="#64748b" font-size="9">FPR</text>
+              <text x="2" y="115" fill="#64748b" font-size="9" transform="rotate(-90,2,115)">TPR</text>
+            </svg>
+          </ng-container>
+          <ng-template #noRoc>
+            <div class="h-48 flex items-center justify-center text-slate-500 text-sm italic">unavailable</div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ╔══════════════════════════════════════════════════════════════╗
+         ║  TAB: Confusion Matrices                                    ║
+         ╚══════════════════════════════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'confusion'">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div *ngFor="let m of MODEL_KEYS"
+             class="bg-slate-900 rounded-2xl border border-slate-700 p-4">
+          <p class="text-sm font-semibold text-slate-300 mb-3">{{ m.label }}</p>
+          <ng-container *ngIf="getConfMatrix(m.key) as cm; else noConf">
+            <div class="space-y-1">
+              <div class="grid grid-cols-3 text-xs text-slate-500 text-center">
+                <span></span>
+                <span>Pred. Neg</span>
+                <span>Pred. Pos</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-xs text-slate-400 self-center text-right pr-1">Actual Neg</span>
+                <div class="bg-slate-700 rounded-lg p-3 text-center">
+                  <div class="text-emerald-400 font-bold text-lg">{{ cm[0][0] }}</div>
+                  <div class="text-slate-500 text-xs">TN</div>
+                </div>
+                <div class="bg-slate-800 rounded-lg p-3 text-center border border-red-900/40">
+                  <div class="text-red-400 font-bold text-lg">{{ cm[0][1] }}</div>
+                  <div class="text-slate-500 text-xs">FP</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-xs text-slate-400 self-center text-right pr-1">Actual Pos</span>
+                <div class="bg-slate-800 rounded-lg p-3 text-center border border-amber-900/40">
+                  <div class="text-amber-400 font-bold text-lg">{{ cm[1][0] }}</div>
+                  <div class="text-slate-500 text-xs">FN</div>
+                </div>
+                <div class="bg-teal-900/40 rounded-lg p-3 text-center border border-teal-700/40">
+                  <div class="text-teal-400 font-bold text-lg">{{ cm[1][1] }}</div>
+                  <div class="text-slate-500 text-xs">TP</div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+          <ng-template #noConf>
+            <div class="h-32 flex items-center justify-center text-slate-500 text-sm italic">unavailable</div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ╔══════════════════════════════════════════════════════════════╗
+         ║  TAB: Per-Fraction Performance                              ║
+         ╚══════════════════════════════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'fractions'">
+      <!-- Model selector -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button *ngFor="let m of MODEL_KEYS"
+          (click)="selectedModel = m.key"
+          [class.ring-2]="selectedModel === m.key"
+          [style.--tw-ring-color]="m.color"
+          class="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:text-slate-100 transition ring-offset-slate-900">
+          {{ m.label }}
+        </button>
+      </div>
+
+      <div *ngIf="fractionRows.length > 0; else noFractions"
+           class="bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-800 text-slate-400 text-xs uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Fraction %</th>
+              <th class="px-4 py-3 text-center">AUROC</th>
+              <th class="px-4 py-3 text-center">F1</th>
+              <th class="px-4 py-3 text-center">Precision</th>
+              <th class="px-4 py-3 text-center">Recall</th>
+              <th class="px-4 py-3 text-center">Bal. Accuracy</th>
+              <th class="px-4 py-3 text-center">N cells</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            <tr *ngFor="let row of fractionRows"
+                [class.ring-1]="row.pct === 20"
+                class="hover:bg-slate-800/60 transition">
+              <td class="px-4 py-3 font-mono font-semibold text-teal-400">{{ row.pct }}%
+                <span *ngIf="row.pct === 20" class="ml-1 text-xs bg-teal-800/60 text-teal-300 rounded px-1 py-0.5">canonical</span>
+              </td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.auroc)">{{ fmt(row.auroc) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.f1)">{{ fmt(row.f1) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.precision)">{{ fmt(row.precision) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.recall)">{{ fmt(row.recall) }}</td>
+              <td class="px-4 py-3 text-center font-mono" [class]="metricColor(row.balanced_accuracy)">{{ fmt(row.balanced_accuracy) }}</td>
+              <td class="px-4 py-3 text-center text-slate-400">{{ row.n_cells }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noFractions>
+        <div class="text-slate-400 text-sm italic">
+          No per-fraction data for <strong>{{ selectedModelLabel }}</strong>. Try RCTA Rare or CIARA.
+        </div>
+      </ng-template>
+    </ng-container>
+
+    <!-- ╔══════════════════════════════════════════════════════════════╗
+         ║  TAB: Summary Plots                                         ║
+         ╚══════════════════════════════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'summary_plots'">
+      <div class="space-y-6">
+
+        <!-- Figure 1 — Comprehensive four-model comparison dashboard -->
+        <div class="bg-slate-900 rounded-2xl border border-slate-700 p-4">
+          <p class="text-sm font-semibold text-slate-300 mb-1">
+            Comprehensive Validation Summary — Four-Model Comparison
+          </p>
+          <p class="text-xs text-slate-500 mb-3">
+            Classification metrics · AUROC · ROC curves · Confusion matrices · F1 &amp; Recall comparisons
+          </p>
+          <ng-container *ngIf="results.comprehensive_summary_png; else noComprehensive">
+            <img [src]="'data:image/png;base64,' + results.comprehensive_summary_png"
+                 alt="Comprehensive four-model comparison"
+                 class="w-full rounded-xl border border-slate-700" />
+          </ng-container>
+          <ng-template #noComprehensive>
+            <div class="h-32 flex items-center justify-center text-slate-500 text-sm italic">
+              Not generated — all four models may have failed.
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Figure 2 — Pseudo-novel cell validation UMAP panel -->
+        <div class="bg-slate-900 rounded-2xl border border-slate-700 p-4">
+          <p class="text-sm font-semibold text-slate-300 mb-1">
+            Pseudo-Novel Cell Validation — UMAP Visualisation
+          </p>
+          <p class="text-xs text-slate-500 mb-3">
+            Ground-truth cell types · Leave-one-type-out groups · Novelty scores · Detection results
+          </p>
+          <ng-container *ngIf="results.pseudo_novel_validation_png; else noPseudoNovel">
+            <img [src]="'data:image/png;base64,' + results.pseudo_novel_validation_png"
+                 alt="Pseudo-novel cell validation UMAP"
+                 class="w-full rounded-xl border border-slate-700" />
+          </ng-container>
+          <ng-template #noPseudoNovel>
+            <div class="h-32 flex items-center justify-center text-slate-500 text-sm italic">
+              Not available — requires X_umap embeddings in the dataset.
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Figure 3 — Novelty score distributions -->
+        <div class="bg-slate-900 rounded-2xl border border-slate-700 p-4">
+          <p class="text-sm font-semibold text-slate-300 mb-1">
+            Pseudo-Novel Cell Validation — Score Distributions
+          </p>
+          <p class="text-xs text-slate-500 mb-3">
+            Novelty score histogram comparison · Reference vs held-out · Detection threshold
+          </p>
+          <ng-container *ngIf="results.pseudo_novel_distributions_png; else noDist">
+            <img [src]="'data:image/png;base64,' + results.pseudo_novel_distributions_png"
+                 alt="Novelty score distributions"
+                 class="w-full rounded-xl border border-slate-700" />
+          </ng-container>
+          <ng-template #noDist>
+            <div class="h-32 flex items-center justify-center text-slate-500 text-sm italic">
+              Not available — RCTA Novel model did not run successfully.
+            </div>
+          </ng-template>
+        </div>
+
+      </div>
+    </ng-container>
+
+    <!-- Reset button -->
+    <div class="flex justify-end">
+      <button (click)="reset()"
+        class="px-5 py-2 rounded-xl text-sm font-medium border border-slate-600 text-slate-300 hover:border-teal-500 hover:text-teal-400 transition">
+        ↩ Run Again
+      </button>
+    </div>
+
+  </ng-container>
+</main>

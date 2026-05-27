@@ -1,0 +1,27 @@
+$primary: #0ca6a6;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+summary {
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+// Example custom tweak for the progress bar when complete
+.complete {
+  background-color: $primary;
+}
+
+// Optional responsive tweaks (you already use Tailwind utilities)
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none;
+  }
+}

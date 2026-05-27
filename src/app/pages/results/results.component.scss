@@ -1,0 +1,7 @@
+/* results.component.scss — custom overrides; most styling is Tailwind */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #020617; /* slate-950 */
+}

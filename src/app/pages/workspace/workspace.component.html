@@ -1,0 +1,2181 @@
+<!-- Top Navbar -->
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-3">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">🧬</div>
+            <div>
+                <h1 class="text-lg font-semibold leading-tight">RGC cell type annotation</h1>
+                <p class="text-xs text-slate-500">AI Agent for Rare Cell Discovery</p>
+            </div>
+        </div>
+
+        <nav class="hidden gap-6 md:flex">
+            <a class="text-sm font-medium text-slate-700 hover:text-slate-900" routerLink="/">Dashboard</a>
+            <a class="text-sm font-medium text-teal-700" routerLink="/">New Analysis</a>
+            <a class="text-sm font-medium text-slate-700 hover:text-teal-700" routerLink="/results">Validation Results</a>
+            <a class="text-sm font-medium text-slate-700 hover:text-slate-900" href="#">Help</a>
+        </nav>
+
+        <div class="h-8 w-8 rounded-full bg-slate-200"></div>
+    </div>
+</header>
+
+<!-- Main Grid -->
+<div class="mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 md:grid-cols-12 flex-1 overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="space-y-4 md:col-span-4 lg:col-span-3 overflow-y-auto h-full">
+        <!-- Dataset Upload & Preprocessing (combined collapsible) -->
+        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <details [open]="!datasetName" class="group">
+            <summary class="flex cursor-pointer select-none items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors">
+                <h2 class="flex items-center gap-2 text-sm font-semibold">
+                    <span class="text-teal-600">📂</span> Dataset &amp; Parameters
+                    <span *ngIf="datasetName" class="rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs font-normal">✓ {{ datasetName }}</span>
+                </h2>
+                <svg class="h-4 w-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M7 10l5 5 5-5z"/>
+                </svg>
+            </summary>
+            <div class="px-4 pb-4 pt-1 space-y-5">
+
+            <!-- Query Dataset Upload -->
+            <div>
+                <label class="mb-3 flex items-center gap-2 text-xs font-medium text-slate-600">
+                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-teal-100 text-teal-600">📊</span>
+                    Query Dataset
+                </label>
+                
+                <div class="relative">
+                    <label class="group block cursor-pointer">
+                        <div class="rounded-xl border-2 border-dashed transition-all duration-200"
+                             [ngClass]="datasetName ? 'border-green-300 bg-gradient-to-br from-green-50 to-emerald-50' : 'border-slate-300 bg-gradient-to-br from-slate-50 to-gray-50 hover:border-teal-400 hover:from-teal-50 hover:to-cyan-50'">
+                            <div class="p-6 text-center">
+                                <!-- Icon and status -->
+                                <div class="mb-3">
+                                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full transition-colors"
+                                         [ngClass]="datasetName ? 'bg-green-100' : 'bg-slate-100 group-hover:bg-teal-100'">
+                                        <svg *ngIf="!datasetName" class="h-6 w-6 text-slate-500 group-hover:text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                        </svg>
+                                        <svg *ngIf="datasetName" class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                <!-- Upload text -->
+                                <div class="mb-2">
+                                    <span *ngIf="!datasetName" class="block text-sm font-medium text-slate-700 group-hover:text-teal-800">
+                                        Drop your .h5ad file here
+                                    </span>
+                                    <span *ngIf="datasetName" class="block text-sm font-medium text-green-800">
+                                        ✓ {{ datasetName }}
+                                    </span>
+                                    <span *ngIf="!datasetName" class="text-xs text-slate-500">or click to browse files</span>
+                                    <span *ngIf="datasetName" class="text-xs text-green-600">Click to replace file</span>
+                                </div>
+                                
+                                <!-- File info badges -->
+                                <div class="flex items-center justify-center gap-2">
+                                    <span class="rounded-full px-2 py-1 text-xs transition-colors"
+                                          [ngClass]="datasetName ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600 group-hover:bg-teal-100 group-hover:text-teal-700'">
+                                        AnnData format
+                                    </span>
+                                    <span class="rounded-full px-2 py-1 text-xs transition-colors"
+                                          [ngClass]="datasetName ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600 group-hover:bg-teal-100 group-hover:text-teal-700'">
+                                        Max 1GB
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="file" accept=".h5ad" (change)="onFileSelected($event)" class="hidden" />
+                    </label>
+                </div>
+            </div>
+
+            <!-- Reference Dataset Selection -->
+            <div class="mb-4">
+                <label class="mb-3 flex items-center gap-2 text-xs font-medium text-slate-600">
+                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-blue-600">🔗</span>
+                    Reference Dataset
+                </label>
+                
+                <!-- Custom styled dropdown -->
+                <div class="relative">
+                    <select [(ngModel)]="selectedReference" (change)="onReferenceSelected()"
+                        class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm shadow-sm transition-all duration-200 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 hover:border-slate-400">
+                        <option value="" class="text-slate-500">Choose a reference dataset...</option>
+                        <optgroup label="🧬 Healthy References" class="font-medium">
+                            <option value="pbmc_3k">PBMC 3K (Healthy) - 2.7K cells</option>
+                            <option value="pbmc_10k">PBMC 10K (Healthy) - 12K cells</option>
+                            <option value="heart_10x">Human Heart Atlas - 15K cells</option>
+                        </optgroup>
+                        <optgroup label="🦠 Disease References" class="font-medium">
+                            <option value="lung_covid">COVID-19 Lung - 8.8K cells</option>
+                            <option value="brain_dev">Brain Development - 12K cells</option>
+                        </optgroup>
+                        <optgroup label="📚 Comprehensive" class="font-medium">
+                            <option value="immune_atlas">Human Immune Atlas - 45K cells</option>
+                        </optgroup>
+                        <optgroup label="🔧 Custom" class="font-medium">
+                            <option value="custom">Upload Custom Reference...</option>
+                        </optgroup>
+                    </select>
+                    
+                    <!-- Custom dropdown arrow -->
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                        <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Enhanced reference dataset info card -->
+                <div *ngIf="selectedReference && selectedReference !== 'custom'" 
+                     class="mt-3 transform rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 shadow-sm transition-all duration-300 hover:shadow-md">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-blue-600 text-xs">✓</span>
+                                <span class="font-semibold text-blue-900">{{ getSelectedReferenceInfo()?.name }}</span>
+                            </div>
+                            <p class="text-sm text-blue-700 mb-3">{{ getSelectedReferenceInfo()?.description }}</p>
+                            
+                            <!-- Statistics in a grid -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="rounded-lg bg-white/60 p-2 text-center">
+                                    <div class="text-lg font-bold text-blue-800">{{ getSelectedReferenceInfo()?.cells?.toLocaleString() }}</div>
+                                    <div class="text-xs text-blue-600">Cells</div>
+                                </div>
+                                <div class="rounded-lg bg-white/60 p-2 text-center">
+                                    <div class="text-lg font-bold text-blue-800">{{ getSelectedReferenceInfo()?.genes?.toLocaleString() }}</div>
+                                    <div class="text-xs text-blue-600">Genes</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quality badge -->
+                        <div class="ml-3 flex flex-col items-center gap-1">
+                            <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">Validated</span>
+                            <div class="flex gap-1">
+                                <span class="h-1 w-1 rounded-full bg-green-400"></span>
+                                <span class="h-1 w-1 rounded-full bg-green-400"></span>
+                                <span class="h-1 w-1 rounded-full bg-green-400"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced custom reference upload -->
+                <div *ngIf="selectedReference === 'custom'" class="mt-3">
+                    <div class="rounded-xl border-2 border-dashed border-blue-300 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 text-center transition-all duration-200 hover:border-blue-400 hover:from-blue-100 hover:to-indigo-100">
+                        <div class="mb-3">
+                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+                                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <label class="cursor-pointer">
+                            <span class="block text-sm font-medium text-blue-900 mb-1">Upload Custom Reference</span>
+                            <span class="text-xs text-blue-600">Drag & drop your .h5ad file here or click to browse</span>
+                            <input type="file" accept=".h5ad" class="hidden" />
+                        </label>
+                        <div class="mt-3 flex items-center justify-center gap-2 text-xs text-blue-500">
+                            <span class="rounded-full bg-blue-100 px-2 py-1">AnnData format</span>
+                            <span class="rounded-full bg-blue-100 px-2 py-1">Max 500MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Dataset Status Summary -->
+            <div class="space-y-3">
+                <!-- Query dataset info -->
+                <div class="rounded-xl bg-slate-50 p-3 text-sm">
+                    <div class="mb-2 flex items-center gap-2">
+                        <span class="text-slate-600 font-semibold text-xs">QUERY DATASET</span>
+                        <span *ngIf="datasetName" class="rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs">✓</span>
+                    </div>
+                    <div class="flex justify-between"><span class="text-slate-500">File</span><span class="font-medium">{{ datasetName || 'No file uploaded' }}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Original Cells</span><span class="font-medium">{{ cells?.toLocaleString() || '—' }}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Original Genes</span><span class="font-medium">{{ genes?.toLocaleString() || '—' }}</span></div>
+                </div>
+
+                <!-- Reference dataset info -->
+                <div *ngIf="selectedReference" class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-sm">
+                    <div class="mb-2 flex items-center gap-2">
+                        <span class="text-blue-600 font-semibold text-xs">REFERENCE DATASET</span>
+                        <span class="rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 text-xs">✓</span>
+                    </div>
+                    <div class="flex justify-between"><span class="text-blue-600">Reference</span><span class="font-medium text-blue-800">{{ getSelectedReferenceInfo()?.name || '—' }}</span></div>
+                    <div *ngIf="selectedReference !== 'custom'" class="flex justify-between"><span class="text-blue-600">Ref Cells</span><span class="font-medium text-blue-800">{{ getSelectedReferenceInfo()?.cells?.toLocaleString() || '—' }}</span></div>
+                    <div *ngIf="selectedReference !== 'custom'" class="flex justify-between"><span class="text-blue-600">Ref Genes</span><span class="font-medium text-blue-800">{{ getSelectedReferenceInfo()?.genes?.toLocaleString() || '—' }}</span></div>
+                </div>
+                
+                <!-- Filtered dataset info (only show when filtered) -->
+                <div *ngIf="filteredCells !== undefined" class="rounded-xl bg-green-50 border border-green-200 p-3 text-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-green-600 font-semibold text-xs">FILTERED QUERY DATA</span>
+                    </div>
+                    <div class="flex justify-between"><span class="text-green-700">Active Cells</span><span class="font-medium text-green-800">{{ (filteredCells || 0).toLocaleString() }}</span></div>
+                    <div class="flex justify-between"><span class="text-green-700">Active Genes</span><span class="font-medium text-green-800">{{ (filteredGenes || 0).toLocaleString() }}</span></div>
+                    <div class="flex justify-between text-xs"><span class="text-green-600">Retention Rate</span><span class="text-green-600">{{ (((filteredCells || 0) / (cells || 1)) * 100).toFixed(1) }}% cells</span></div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="border-t border-slate-100"></div>
+
+            <!-- Preprocessing Parameters -->
+            <div>
+                <p class="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-purple-100 text-purple-600">🔬</span>
+                    QC Parameters
+                </p>
+
+                <!-- nCount_RNA -->
+                <div class="mb-4">
+                    <div class="mb-2 flex items-center gap-2">
+                        <label class="text-xs font-medium text-slate-700">nCount_RNA</label>
+                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">UMI per cell</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="mb-1 block text-xs text-slate-400">Min</label>
+                            <input type="number" [(ngModel)]="minCountRNA" min="0" placeholder="200"
+                                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-200" />
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs text-slate-400">Max</label>
+                            <input type="number" [(ngModel)]="maxCountRNA" min="0" placeholder="5000"
+                                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-200" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- nFeature_RNA -->
+                <div class="mb-4">
+                    <div class="mb-2 flex items-center gap-2">
+                        <label class="text-xs font-medium text-slate-700">nFeature_RNA</label>
+                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">Genes per cell</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="mb-1 block text-xs text-slate-400">Min</label>
+                            <input type="number" [(ngModel)]="minFeatureRNA" min="0" placeholder="200"
+                                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-200" />
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs text-slate-400">Max</label>
+                            <input type="number" [(ngModel)]="maxFeatureRNA" min="0" placeholder="2500"
+                                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-200" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- percent.mt -->
+                <div class="mb-4">
+                    <div class="mb-2 flex items-center gap-2">
+                        <label class="text-xs font-medium text-slate-700">percent.mt</label>
+                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">Mitochondrial %</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="mb-1 block text-xs text-slate-400">Min</label>
+                            <input type="number" [(ngModel)]="minPercentMt" min="0" max="100" step="0.1" placeholder="0"
+                                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-200" />
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs text-slate-400">Max</label>
+                            <input type="number" [(ngModel)]="maxPercentMt" min="0" max="100" step="0.1" placeholder="20"
+                                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-200" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Marker validation checkbox -->
+                <label class="mb-4 flex items-center gap-2 cursor-pointer group">
+                    <input type="checkbox" [(ngModel)]="runMarkerValidation" class="rounded border-slate-300 text-purple-500 focus:ring-purple-400" />
+                    <span class="text-xs font-medium text-slate-700">Run advanced marker validation</span>
+                </label>
+
+                <!-- AI Recommendations -->
+                <button (click)="openAgent()" [disabled]="!datasetName"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-3 py-2 text-xs font-semibold text-white shadow transition-all hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.54 0 3.02-.34 4.33-.94l-.74-1.49C14.68 19.85 13.37 20 12 20c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8c0 .55-.06 1.09-.16 1.61l1.94.48C21.93 13.43 22 12.73 22 12c0-5.52-4.48-10-10-10zm-1 14h2v2h-2v-2zm1.5-9.5c-.83 0-1.5.67-1.5 1.5 0 .55.22 1.05.59 1.41L12 13.5l.91-4.09c.37-.36.59-.86.59-1.41 0-.83-.67-1.5-1.5-1.5z"/>
+                    </svg>
+                    Get AI Recommendations
+                </button>
+            </div>
+
+            </div><!-- end details body -->
+            </details>
+        </section>
+
+        <!-- Filter & Run -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-sm font-semibold">▶ Execute Analysis</h2>
+            
+            <!-- Filter Cells Step -->
+            <div class="mb-6 space-y-3">
+                <button (click)="filterCells()" [disabled]="!datasetName || isUploading || isFiltering || isRunning"
+                    class="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg">
+                    <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    <span>{{ isFiltering ? 'Filtering...' : 'Filter Cells' }}</span>
+                </button>
+                
+                <!-- Filter Results -->
+                <div *ngIf="filteredCells !== undefined && filteredGenes !== undefined" class="rounded-lg bg-blue-50 p-3 text-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-blue-600 font-semibold">✅ Filtering Complete</span>
+                    </div>
+                    <div class="space-y-1 text-blue-800">
+                        <div class="flex justify-between">
+                            <span>Remaining cells:</span>
+                            <span class="font-medium">{{ (filteredCells || 0).toLocaleString() }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Remaining genes:</span>
+                            <span class="font-medium">{{ (filteredGenes || 0).toLocaleString() }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span>Removed:</span>
+                            <span>{{ cellsRemoved || 0 }} cells, {{ genesRemoved || 0 }} genes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Run Analysis Buttons -->
+            <div class="space-y-4">
+                <div class="space-y-3">
+
+                    <!-- Main RCTA pipeline: preprocess → novel → rare -->
+                    <button (click)="runAnalysis()" [disabled]="!currentDatasetId || isUploading || isRunning || isFiltering"
+                        class="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:from-teal-700 hover:to-cyan-700 hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg">
+                        <svg class="h-5 w-5 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8,5.14V19.14L19,12.14L8,5.14Z"/>
+                        </svg>
+                        <span *ngIf="!isRunning">▶ Run RCTA Analysis</span>
+                        <span *ngIf="isRunning" class="flex items-center gap-2">
+                            <span class="h-3 w-3 rounded-full bg-white opacity-75 animate-pulse"></span>
+                            Preprocessing &amp; detecting...
+                        </span>
+                    </button>
+                    <p *ngIf="!currentDatasetId" class="text-xs text-amber-600 italic">Upload a dataset first to enable analysis.</p>
+
+                    <!-- Preprocessed dataset picker for 4-model validation -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-600">Preprocessed Dataset</label>
+                        <div class="flex gap-2">
+                            <select [(ngModel)]="selectedPreprocessedPath"
+                                    class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
+                                <option value="" disabled>— select file —</option>
+                                <option *ngFor="let ds of preprocessedDatasets" [value]="ds.path">
+                                    {{ ds.filename }} ({{ ds.size_mb }} MB)
+                                </option>
+                            </select>
+                            <button (click)="loadPreprocessedDatasets()" title="Refresh list"
+                                    class="flex-shrink-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-slate-500 hover:text-teal-600 hover:border-teal-400 transition">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p *ngIf="preprocessedDatasets.length === 0" class="text-xs text-amber-600 italic">
+                            No preprocessed files found. Click ↻ to refresh or run an analysis first.
+                        </p>
+                    </div>
+
+                    <!-- Run 4 Models button (replaces Run Baseline CellTypist) -->
+                    <button (click)="runValidation()" [disabled]="!selectedPreprocessedPath || isRunningValidation"
+                        class="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-teal-600 to-green-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:from-teal-700 hover:to-green-700 hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg">
+                        <svg class="h-5 w-5 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <span *ngIf="!isRunningValidation">▶ Run 4 Models</span>
+                        <span *ngIf="isRunningValidation" class="flex items-center gap-2">
+                            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                            Running 4 Models…
+                        </span>
+                    </button>
+
+                    <!-- Novel Cell Detection button (Figure 2A) -->
+                    <button *ngIf="hasResults" (click)="runNovelDetection()"
+                        [disabled]="isRunningNovel || isRunning || isRunningRare"
+                        class="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:from-indigo-600 hover:to-violet-700 hover:shadow-lg transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
+                        <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,17V13H7L12,7L17,13H13V17H11Z"/>
+                        </svg>
+                        <span *ngIf="!isRunningNovel">Detect Novel Cell Types</span>
+                        <span *ngIf="isRunningNovel" class="flex items-center gap-2">
+                            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                            Detecting Novel Cells...
+                        </span>
+                        <span *ngIf="novelResults && !isRunningNovel"
+                              class="ml-auto rounded-full bg-white/20 px-1.5 py-0.5 text-xs">
+                            {{ novelResults.n_novel_components }}
+                        </span>
+                    </button>
+
+                    <!-- Rare Cell Detection button (Figure 2B) -->
+                    <button *ngIf="hasResults" (click)="runRareDetection()"
+                        [disabled]="isRunningRare || isRunning || isRunningNovel"
+                        class="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:from-rose-600 hover:to-pink-700 hover:shadow-lg transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
+                        <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/>
+                        </svg>
+                        <span *ngIf="!isRunningRare">Detect Rare Populations</span>
+                        <span *ngIf="isRunningRare" class="flex items-center gap-2">
+                            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                            Detecting Rare Cells...
+                        </span>
+                        <span *ngIf="rareResults && !isRunningRare"
+                              class="ml-auto rounded-full bg-white/20 px-1.5 py-0.5 text-xs">
+                            {{ rareResults.validated_clusters }}
+                        </span>
+                    </button>
+
+                    <!-- LLM Cluster Annotation button (GPT-4o + MyGene.info) -->
+                    <button *ngIf="hasResults && (novelResults || rareResults)"
+                        (click)="callAITool8ClusterAnnotation()"
+                        [disabled]="isAnnotatingClusters || isRunning || isRunningNovel || isRunningRare"
+                        class="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:from-amber-600 hover:to-orange-600 hover:shadow-lg transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
+                        <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12,2A2,2 0 0,1 14,4C14,4.74 13.6,5.39 13,5.73V7H14A7,7 0 0,1 21,14H22A1,1 0 0,1 23,15V18A1,1 0 0,1 22,19H21A7,7 0 0,1 14,26H10A7,7 0 0,1 3,19H2A1,1 0 0,1 1,18V15A1,1 0 0,1 2,14H3A7,7 0 0,1 10,7H11V5.73C10.4,5.39 10,4.74 10,4A2,2 0 0,1 12,2M7.5,13A2.5,2.5 0 0,0 5,15.5A2.5,2.5 0 0,0 7.5,18A2.5,2.5 0 0,0 10,15.5A2.5,2.5 0 0,0 7.5,13M16.5,13A2.5,2.5 0 0,0 14,15.5A2.5,2.5 0 0,0 16.5,18A2.5,2.5 0 0,0 19,15.5A2.5,2.5 0 0,0 16.5,13Z"/>
+                        </svg>
+                        <span *ngIf="!isAnnotatingClusters">Annotate Clusters with GPT-4o</span>
+                        <span *ngIf="isAnnotatingClusters" class="flex items-center gap-2">
+                            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                            Annotating with GPT-4o...
+                        </span>
+                        <span *ngIf="clusterAnnotations && (clusterAnnotations | keyvalue).length > 0 && !isAnnotatingClusters"
+                              class="ml-auto rounded-full bg-white/20 px-1.5 py-0.5 text-xs">
+                            {{ (clusterAnnotations | keyvalue).length }}
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Dataset status info -->
+                <div class="rounded-lg p-2 text-xs"
+                     [ngClass]="selectedReference ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'">
+                    <div class="flex items-start gap-1">
+                        <span class="flex-shrink-0">{{ selectedReference ? '✅' : '⚠️' }}</span>
+                        <div>
+                            <span *ngIf="selectedReference" class="font-medium">Reference dataset selected:</span>
+                            <span *ngIf="!selectedReference" class="font-medium">Reference dataset recommended:</span>
+                            <div class="mt-0.5">
+                                <span *ngIf="selectedReference">{{ getSelectedReferenceInfo()?.name }} will be used for annotation and comparison.</span>
+                                <span *ngIf="!selectedReference">Select a reference dataset for better cell type annotation and rare cell validation.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress + Logs rollover (only when active) -->
+            <div *ngIf="isRunning || isFiltering || progress > 0 || logLines.length > 0" class="mt-4">
+                <details [open]="isRunning || isFiltering" class="group rounded-xl border border-slate-200 overflow-hidden">
+                    <summary class="flex cursor-pointer select-none items-center justify-between bg-gradient-to-r from-slate-50 to-slate-100 px-4 py-2.5 text-sm transition-all hover:from-slate-100 hover:to-slate-200">
+                        <div class="flex items-center gap-2">
+                            <svg class="h-4 w-4 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13,2.05V5.08C16.39,5.57 19,8.47 19,12C19,12.9 18.82,13.75 18.5,14.54L21.12,16.07C21.68,14.83 22,13.45 22,12C22,6.82 18.05,2.55 13,2.05M12,19A7,7 0 0,1 5,12C5,8.47 7.61,5.57 11,5.08V2.05C5.94,2.55 2,6.81 2,12A10,10 0 0,0 12,22C15.3,22 18.23,20.39 20.07,17.93L17.54,16.5C16.04,18.36 14.15,19 12,19Z"/>
+                            </svg>
+                            <span class="font-medium text-slate-700">Progress &amp; Logs</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span *ngIf="isRunning || isFiltering" class="h-2 w-2 rounded-full bg-teal-400 animate-pulse"></span>
+                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{{ progress }}%</span>
+                            <svg class="h-4 w-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 10l5 5 5-5z"/>
+                            </svg>
+                        </div>
+                    </summary>
+                    <div class="px-4 py-3 space-y-3 bg-white">
+                        <!-- Progress bar -->
+                        <div class="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-r from-teal-500 to-green-500 transition-all duration-500 ease-out"
+                                 [style.width.%]="progress">
+                                <div class="absolute inset-0 rounded-full bg-white opacity-30 animate-pulse" *ngIf="isRunning || isFiltering"></div>
+                            </div>
+                        </div>
+                        <!-- Log lines -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-900 p-3">
+                            <div class="max-h-44 space-y-1 overflow-auto font-mono text-xs">
+                                <div *ngFor="let l of logLines; let i = index"
+                                     class="flex gap-2 text-green-400 opacity-80 hover:opacity-100">
+                                    <span class="text-slate-500 flex-shrink-0">{{ i + 1 }}.</span>
+                                    <span>{{ l }}</span>
+                                </div>
+                                <div *ngIf="logLines.length === 0" class="text-slate-400 text-center py-3">
+                                    No logs yet.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="space-y-4 md:col-span-8 lg:col-span-9 overflow-y-auto h-full">
+        <!-- Summary -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold">Analysis Summary</h2>
+                    <p class="text-sm text-slate-600">Dataset: <span class="font-medium text-slate-900">{{ datasetName
+                            || '—' }}</span></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700">nCount_RNA: {{ minCountRNA }}-{{ maxCountRNA }}</span>
+                    <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">nFeature_RNA: {{ minFeatureRNA }}-{{ maxFeatureRNA }}</span>
+                    <span class="rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700">percent.mt: {{ minPercentMt }}-{{ maxPercentMt }}%</span>
+                    <span *ngIf="runMarkerValidation"
+                        class="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">marker
+                        validation</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Placeholder when no results are available -->
+        <section *ngIf="!hasResults" class="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 p-8 shadow-sm">
+            <div class="text-center space-y-6">
+                <!-- Analysis Status -->
+                <div *ngIf="isRunning" class="space-y-4">
+                    <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-r from-teal-500 to-blue-500 flex items-center justify-center animate-spin">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z"/>
+                        </svg>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-semibold text-slate-800">Analysis in Progress...</h3>
+                        <p class="text-sm text-slate-600">Running RCTA pipeline: preprocessing → novel detection → rare detection</p>
+                        <div class="w-32 mx-auto bg-slate-200 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-teal-500 to-blue-500 h-2 rounded-full transition-all duration-500" [style.width.%]="progress"></div>
+                        </div>
+                        <p class="text-xs text-slate-500">{{ progress }}% complete</p>
+                    </div>
+                </div>
+                
+                <!-- Waiting for Analysis -->
+                <div *ngIf="!isRunning && !isFiltering && datasetName" class="space-y-6">
+                    <!-- Icon -->
+                    <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg">
+                        <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"/>
+                        </svg>
+                    </div>
+                    <!-- Title & description -->
+                    <div class="space-y-2">
+                        <h3 class="text-xl font-bold text-slate-800">Ready for Analysis</h3>
+                        <p class="text-sm text-slate-500 max-w-xs mx-auto">Configure your QC parameters in the sidebar, then run the pipeline steps below.</p>
+                    </div>
+                    <!-- Dataset badge -->
+                    <div class="inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-medium text-teal-700">
+                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                        <span class="truncate max-w-[200px]">{{ datasetName }}</span>
+                    </div>
+                    <!-- Steps hint -->
+                    <div class="flex items-center justify-center gap-3 text-xs text-slate-400">
+                        <span class="flex items-center gap-1"><span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-[10px]">1</span>Filter Cells</span>
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/></svg>
+                        <span class="flex items-center gap-1"><span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-[10px]">2</span>Run Analysis</span>
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/></svg>
+                        <span class="flex items-center gap-1"><span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-[10px]">3</span>View Results</span>
+                    </div>
+                </div>
+                
+                <!-- No Dataset Selected -->
+                <div *ngIf="!datasetName" class="space-y-4">
+                    <div class="mx-auto w-16 h-16 rounded-full bg-slate-300 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-semibold text-slate-800">Upload Dataset to Begin</h3>
+                        <p class="text-sm text-slate-600">Select a dataset from the sidebar to start your single-cell RNA analysis</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- UMAP - Only show when analysis is complete -->
+        <section *ngIf="hasResults" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-semibold">UMAP Viewer</h3>
+                    <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-600 font-medium">✓ Results Ready</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <label class="text-sm font-medium text-slate-600">Color by</label>
+                    <div class="relative">
+                        <select class="appearance-none rounded-xl border border-slate-300 bg-white pl-4 pr-8 py-2 text-sm font-medium transition-all duration-200 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200 hover:border-slate-400">
+                            <option>rare_label</option>
+                            <option>rare_score</option>
+                            <option>marker_gene</option>
+                        </select>
+                        <svg class="absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M7 10l5 5 5-5z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 relative overflow-hidden">
+                <!-- Display actual UMAP visualization from backend -->
+                <div *ngIf="umapImage" class="w-full">
+                    <img [src]="'data:image/png;base64,' + umapImage" alt="UMAP Visualization" class="w-full h-auto rounded-lg">
+                </div>
+                
+                <!-- Fallback: Interactive PBMC UMAP Visualization -->
+                <svg *ngIf="!umapImage" viewBox="0 0 450 320" class="w-full h-80 cursor-crosshair">
+                    <!-- Background grid -->
+                    <defs>
+                        <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse">
+                            <path d="M 15 0 L 0 0 0 15" fill="none" stroke="#f8fafc" stroke-width="1"/>
+                        </pattern>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                            <feMerge> 
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/> 
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <rect width="450" height="320" fill="url(#grid)"/>
+                    
+                    <!-- Axes -->
+                    <line x1="50" y1="280" x2="400" y2="280" stroke="#64748b" stroke-width="2"/>
+                    <line x1="50" y1="280" x2="50" y2="40" stroke="#64748b" stroke-width="2"/>
+                    
+                    <!-- Axis labels -->
+                    <text x="225" y="310" text-anchor="middle" class="text-sm fill-slate-700 font-semibold">UMAP 1</text>
+                    <text x="25" y="160" text-anchor="middle" class="text-sm fill-slate-700 font-semibold" transform="rotate(-90 25 160)">UMAP 2</text>
+                    
+                    <!-- B Memory Cells (Teal) -->
+                    <g class="cluster-b-memory hover:opacity-100 opacity-80 cursor-pointer" data-cluster="B Memory">
+                        <circle cx="120" cy="80" r="2.5" fill="#14b8a6" class="hover:r-4 transition-all"/>
+                        <circle cx="125" cy="85" r="2" fill="#14b8a6"/>
+                        <circle cx="115" cy="90" r="2" fill="#14b8a6"/>
+                        <circle cx="130" cy="78" r="2" fill="#14b8a6"/>
+                        <circle cx="118" cy="88" r="2" fill="#14b8a6"/>
+                        <circle cx="128" cy="92" r="2" fill="#14b8a6"/>
+                        <circle cx="122" cy="75" r="2" fill="#14b8a6"/>
+                        <circle cx="112" cy="82" r="2" fill="#14b8a6"/>
+                    </g>
+                    
+                    <!-- B Naive Cells (Light Blue) -->
+                    <g class="cluster-b-naive hover:opacity-100 opacity-80 cursor-pointer" data-cluster="B Naive">
+                        <circle cx="180" cy="100" r="2.5" fill="#06b6d4" class="hover:r-4 transition-all"/>
+                        <circle cx="175" cy="105" r="2" fill="#06b6d4"/>
+                        <circle cx="185" cy="95" r="2" fill="#06b6d4"/>
+                        <circle cx="170" cy="110" r="2" fill="#06b6d4"/>
+                        <circle cx="190" cy="98" r="2" fill="#06b6d4"/>
+                        <circle cx="178" cy="108" r="2" fill="#06b6d4"/>
+                        <circle cx="182" cy="92" r="2" fill="#06b6d4"/>
+                    </g>
+                    
+                    <!-- CD14 Monocytes (Purple) -->
+                    <g class="cluster-cd14-mono hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD14 Mono">
+                        <circle cx="280" cy="200" r="2.5" fill="#8b5cf6" class="hover:r-4 transition-all"/>
+                        <circle cx="275" cy="195" r="2" fill="#8b5cf6"/>
+                        <circle cx="285" cy="205" r="2" fill="#8b5cf6"/>
+                        <circle cx="290" cy="198" r="2" fill="#8b5cf6"/>
+                        <circle cx="272" cy="202" r="2" fill="#8b5cf6"/>
+                        <circle cx="288" cy="192" r="2" fill="#8b5cf6"/>
+                        <circle cx="282" cy="208" r="2" fill="#8b5cf6"/>
+                        <circle cx="278" cy="196" r="2" fill="#8b5cf6"/>
+                        <circle cx="295" cy="204" r="2" fill="#8b5cf6"/>
+                    </g>
+                    
+                    <!-- CD16 Monocytes (Dark Purple) -->
+                    <g class="cluster-cd16-mono hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD16 Mono">
+                        <circle cx="320" cy="220" r="2.5" fill="#6d28d9" class="hover:r-4 transition-all"/>
+                        <circle cx="315" cy="215" r="2" fill="#6d28d9"/>
+                        <circle cx="325" cy="225" r="2" fill="#6d28d9"/>
+                        <circle cx="318" cy="218" r="2" fill="#6d28d9"/>
+                        <circle cx="322" cy="222" r="2" fill="#6d28d9"/>
+                        <circle cx="312" cy="220" r="2" fill="#6d28d9"/>
+                    </g>
+                    
+                    <!-- CD4 Naive T Cells (Light Green) -->
+                    <g class="cluster-cd4-naive hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD4 Naive">
+                        <circle cx="100" cy="150" r="2.5" fill="#22c55e" class="hover:r-4 transition-all"/>
+                        <circle cx="95" cy="145" r="2" fill="#22c55e"/>
+                        <circle cx="105" cy="155" r="2" fill="#22c55e"/>
+                        <circle cx="90" cy="160" r="2" fill="#22c55e"/>
+                        <circle cx="110" cy="148" r="2" fill="#22c55e"/>
+                        <circle cx="98" cy="158" r="2" fill="#22c55e"/>
+                        <circle cx="102" cy="142" r="2" fill="#22c55e"/>
+                        <circle cx="88" cy="152" r="2" fill="#22c55e"/>
+                        <circle cx="108" cy="162" r="2" fill="#22c55e"/>
+                    </g>
+                    
+                    <!-- CD4 Proliferating (Bright Yellow) -->
+                    <g class="cluster-cd4-prolif hover:opacity-100 opacity-80 cursor-pointer animate-pulse" data-cluster="CD4 Proliferating">
+                        <circle cx="200" cy="60" r="3" fill="#facc15" class="hover:r-5 transition-all" filter="url(#glow)"/>
+                        <circle cx="205" cy="65" r="2.5" fill="#facc15"/>
+                        <circle cx="195" cy="55" r="2.5" fill="#facc15"/>
+                        <circle cx="198" cy="68" r="2" fill="#facc15"/>
+                    </g>
+                    
+                    <!-- CD4 TCM (Central Memory - Orange) -->
+                    <g class="cluster-cd4-tcm hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD4 TCM">
+                        <circle cx="150" cy="180" r="2.5" fill="#f97316" class="hover:r-4 transition-all"/>
+                        <circle cx="145" cy="175" r="2" fill="#f97316"/>
+                        <circle cx="155" cy="185" r="2" fill="#f97316"/>
+                        <circle cx="148" cy="188" r="2" fill="#f97316"/>
+                        <circle cx="158" cy="172" r="2" fill="#f97316"/>
+                        <circle cx="152" cy="182" r="2" fill="#f97316"/>
+                    </g>
+                    
+                    <!-- CD4 TEM (Effector Memory - Red) -->
+                    <g class="cluster-cd4-tem hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD4 TEM">
+                        <circle cx="340" cy="120" r="2.5" fill="#ef4444" class="hover:r-4 transition-all"/>
+                        <circle cx="335" cy="115" r="2" fill="#ef4444"/>
+                        <circle cx="345" cy="125" r="2" fill="#ef4444"/>
+                        <circle cx="338" cy="118" r="2" fill="#ef4444"/>
+                        <circle cx="342" cy="122" r="2" fill="#ef4444"/>
+                    </g>
+                    
+                    <!-- CD8 Naive T Cells (Blue) -->
+                    <g class="cluster-cd8-naive hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD8 Naive">
+                        <circle cx="80" cy="220" r="2.5" fill="#3b82f6" class="hover:r-4 transition-all"/>
+                        <circle cx="75" cy="215" r="2" fill="#3b82f6"/>
+                        <circle cx="85" cy="225" r="2" fill="#3b82f6"/>
+                        <circle cx="78" cy="218" r="2" fill="#3b82f6"/>
+                        <circle cx="82" cy="222" r="2" fill="#3b82f6"/>
+                        <circle cx="72" cy="220" r="2" fill="#3b82f6"/>
+                        <circle cx="88" cy="212" r="2" fill="#3b82f6"/>
+                    </g>
+                    
+                    <!-- CD8 TCM (Pink) -->
+                    <g class="cluster-cd8-tcm hover:opacity-100 opacity-80 cursor-pointer" data-cluster="CD8 TCM">
+                        <circle cx="360" cy="160" r="2.5" fill="#ec4899" class="hover:r-4 transition-all"/>
+                        <circle cx="355" cy="155" r="2" fill="#ec4899"/>
+                        <circle cx="365" cy="165" r="2" fill="#ec4899"/>
+                        <circle cx="358" cy="158" r="2" fill="#ec4899"/>
+                        <circle cx="362" cy="162" r="2" fill="#ec4899"/>
+                    </g>
+                    
+                    <!-- Cluster labels with better positioning -->
+                    <text x="120" y="65" text-anchor="middle" class="text-xs font-bold fill-teal-700 pointer-events-none">B Memory</text>
+                    <text x="180" y="85" text-anchor="middle" class="text-xs font-bold fill-cyan-700 pointer-events-none">B Naive</text>
+                    <text x="280" y="185" text-anchor="middle" class="text-xs font-bold fill-purple-700 pointer-events-none">CD14 Mono</text>
+                    <text x="320" y="205" text-anchor="middle" class="text-xs font-bold fill-violet-800 pointer-events-none">CD16 Mono</text>
+                    <text x="100" y="135" text-anchor="middle" class="text-xs font-bold fill-green-700 pointer-events-none">CD4 Naive</text>
+                    <text x="200" y="45" text-anchor="middle" class="text-xs font-bold fill-yellow-700 pointer-events-none">CD4 Prolif</text>
+                    <text x="150" y="165" text-anchor="middle" class="text-xs font-bold fill-orange-700 pointer-events-none">CD4 TCM</text>
+                    <text x="340" y="105" text-anchor="middle" class="text-xs font-bold fill-red-700 pointer-events-none">CD4 TEM</text>
+                    <text x="80" y="205" text-anchor="middle" class="text-xs font-bold fill-blue-700 pointer-events-none">CD8 Naive</text>
+                    <text x="360" y="145" text-anchor="middle" class="text-xs font-bold fill-pink-700 pointer-events-none">CD8 TCM</text>
+                </svg>
+                
+                <!-- Interactive Legend -->
+                <div class="absolute bottom-2 right-2 bg-white bg-opacity-95 rounded-xl border border-slate-200 p-3 text-xs shadow-lg max-h-48 overflow-y-auto">
+                    <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2A2,2 0 0,1 14,4C14,4.74 13.6,5.39 13,5.73V7H14A7,7 0 0,1 21,14H22A1,1 0 0,1 23,15V18A1,1 0 0,1 22,19H21V20A2,2 0 0,1 19,22H5A2,2 0 0,1 3,20V19H2A1,1 0 0,1 1,18V15A1,1 0 0,1 2,14H3A7,7 0 0,1 10,7H11V5.73C10.4,5.39 10,4.74 10,4A2,2 0 0,1 12,2Z"/></svg>
+                        PBMC Clusters
+                    </h4>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-teal-500"></div>
+                            <span class="text-slate-700">B Memory (n=432)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-cyan-500"></div>
+                            <span class="text-slate-700">B Naive (n=298)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                            <span class="text-slate-700">CD14 Mono (n=756)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-violet-700"></div>
+                            <span class="text-slate-700">CD16 Mono (n=134)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-slate-700">CD4 Naive (n=1,245)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-yellow-400 animate-pulse"></div>
+                            <span class="text-slate-700 font-medium">CD4 Prolif (n=23)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+                            <span class="text-slate-700">CD4 TCM (n=567)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <span class="text-slate-700">CD4 TEM (n=389)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                            <span class="text-slate-700">CD8 Naive (n=623)</span>
+                        </div>
+                        <div class="flex items-center gap-2 hover:bg-slate-50 p-1 rounded cursor-pointer">
+                            <div class="w-3 h-3 rounded-full bg-pink-500"></div>
+                            <span class="text-slate-700">CD8 TCM (n=178)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interactive Controls -->
+                <div class="absolute top-2 left-2 flex flex-col gap-2">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-xs text-blue-700 flex items-center gap-2">
+                        �️ <span class="font-medium">Hover clusters to highlight</span>
+                    </div>
+                    <div class="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-xs text-green-700 flex items-center gap-2">
+                        📊 <span class="font-medium">Click for detailed analysis</span>
+                    </div>
+                </div>
+                
+                <!-- Zoom Controls -->
+                <div class="absolute top-2 right-2 flex flex-col gap-1">
+                    <button class="w-8 h-8 bg-white border border-slate-300 rounded-lg flex items-center justify-center hover:bg-slate-50 text-slate-600 font-bold">+</button>
+                    <button class="w-8 h-8 bg-white border border-slate-300 rounded-lg flex items-center justify-center hover:bg-slate-50 text-slate-600 font-bold">−</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Tabs: Stats / Markers / Agent / Results -->
+        <section *ngIf="hasResults || validationResults || isRunningValidation" class="rounded-2xl border border-slate-200 bg-white p-0 shadow-sm overflow-hidden">
+            <div class="flex items-center gap-2 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-4 py-3">
+                <button class="group relative rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200" 
+                    [class]="activeTab==='stats' ? 'text-purple-700 bg-purple-50 border border-purple-200' : 'text-slate-600 hover:text-slate-800 hover:bg-slate-50'"
+                    (click)="activeTab='stats'">
+                    <svg class="inline-block mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M22,21H2V3H4V19H6V10H10V19H12V6H16V19H18V14H22V21Z"/>
+                    </svg>
+                    Cluster Stats
+                    <div *ngIf="activeTab==='stats'" class="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 bg-purple-600 rounded-full"></div>
+                </button>
+
+                <button class="group relative rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200" 
+                    [class]="activeTab==='markers' ? 'text-purple-700 bg-purple-50 border border-purple-200' : 'text-slate-600 hover:text-slate-800 hover:bg-slate-50'"
+                    (click)="activeTab='markers'">
+                    <svg class="inline-block mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                    </svg>
+                    Marker Table
+                    <div *ngIf="activeTab==='markers'" class="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 bg-purple-600 rounded-full"></div>
+                </button>
+
+                <!-- Novel Cell Detection Tab (Figure 2A) -->
+                <button class="group relative rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200"
+                    [class]="activeTab==='novel' ? 'text-indigo-700 bg-indigo-50 border border-indigo-200' : 'text-slate-600 hover:text-slate-800 hover:bg-slate-50'"
+                    (click)="activeTab='novel'">
+                    <svg class="inline-block mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,17V13H7L12,7L17,13H13V17H11Z"/>
+                    </svg>
+                    Novel Cells
+                    <span *ngIf="novelResults && novelResults.novel_cells_count > 0"
+                          class="ml-1 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs text-white">
+                        {{ novelResults.n_novel_components }}
+                    </span>
+                    <div *ngIf="activeTab==='novel'" class="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 bg-indigo-600 rounded-full"></div>
+                </button>
+
+                <!-- Rare Cell Detection Tab (Figure 2B) -->
+                <button class="group relative rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200"
+                    [class]="activeTab==='rare' ? 'text-rose-700 bg-rose-50 border border-rose-200' : 'text-slate-600 hover:text-slate-800 hover:bg-slate-50'"
+                    (click)="activeTab='rare'">
+                    <svg class="inline-block mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/>
+                    </svg>
+                    Rare Cells
+                    <span *ngIf="rareResults && rareResults.validated_clusters > 0"
+                          class="ml-1 rounded-full bg-rose-600 px-1.5 py-0.5 text-xs text-white">
+                        {{ rareResults.validated_clusters }}
+                    </span>
+                    <div *ngIf="activeTab==='rare'" class="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 bg-rose-600 rounded-full"></div>
+                </button>
+
+                <!-- Validation Results Tab (4-model comparison) -->
+                <button class="group relative rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200"
+                    [class]="activeTab==='validation' ? 'text-teal-700 bg-teal-50 border border-teal-200' : 'text-slate-600 hover:text-slate-800 hover:bg-slate-50'"
+                    (click)="activeTab='validation'">
+                    <svg class="inline-block mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M22,21H2V3H4V19H6V10H10V19H12V6H16V19H18V14H22V21Z"/>
+                    </svg>
+                    Results
+                    <span *ngIf="validationResults"
+                          class="ml-1 rounded-full bg-teal-600 px-1.5 py-0.5 text-xs text-white">4</span>
+                    <span *ngIf="isRunningValidation"
+                          class="ml-1 h-2 w-2 inline-block rounded-full bg-teal-400 animate-pulse"></span>
+                    <div *ngIf="activeTab==='validation'" class="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 bg-teal-600 rounded-full"></div>
+                </button>
+
+                <button (click)="openAgent()" [disabled]="!hasResults && !datasetName"
+                    class="group ml-auto inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    [class]="hasResults ? 'text-white bg-gradient-to-r from-green-600 to-emerald-600 shadow-lg hover:from-green-700 hover:to-emerald-700' : 'text-slate-700 bg-white border border-slate-300 hover:bg-slate-50'">
+                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12,2A2,2 0 0,1 14,4C14,4.74 13.6,5.39 13,5.73V7H14A7,7 0 0,1 21,14H22A1,1 0 0,1 23,15V18A1,1 0 0,1 22,19H21V20A2,2 0 0,1 19,22H5A2,2 0 0,1 3,20V19H2A1,1 0 0,1 1,18V15A1,1 0 0,1 2,14H3A7,7 0 0,1 10,7H11V5.73C10.4,5.39 10,4.74 10,4A2,2 0 0,1 12,2M7.5,13A2.5,2.5 0 0,0 5,15.5A2.5,2.5 0 0,0 7.5,18A2.5,2.5 0 0,0 10,15.5A2.5,2.5 0 0,0 7.5,13M16.5,13A2.5,2.5 0 0,0 14,15.5A2.5,2.5 0 0,0 16.5,18A2.5,2.5 0 0,0 19,15.5A2.5,2.5 0 0,0 16.5,13Z"/>
+                    </svg>
+                    <span>{{ hasResults ? 'Explain Results' : 'Agent Help' }}</span>
+                    <span *ngIf="hasResults" class="rounded-full bg-white bg-opacity-30 px-2 py-0.5 text-xs font-semibold">NEW</span>
+                </button>
+            </div>
+
+            <div class="grid gap-4 p-4 md:grid-cols-2" *ngIf="activeTab==='stats'">
+                <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <div class="mb-2 flex items-center justify-between">
+                        <h4 class="text-sm font-semibold">Cluster Statistics</h4>
+                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">summary</span>
+                    </div>
+                    <div class="mb-3 h-36 rounded-lg border border-dashed border-slate-300 bg-slate-50"></div>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                        <h4 class="text-sm font-semibold">Top Marker Genes (preview)</h4>
+                        <div class="relative">
+                            <input placeholder="Search gene..." 
+                                class="w-40 rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-4 py-2 text-sm transition-all duration-200 focus:border-purple-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 hover:border-slate-400" />
+                            <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="overflow-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs text-slate-500">
+                                <tr>
+                                    <th class="py-2">Gene</th>
+                                    <th class="py-2">logFC</th>
+                                    <th class="py-2">adj-p</th>
+                                    <th class="py-2">Known Match</th>
+                                    <th class="py-2">Cluster</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let m of markers" class="border-t">
+                                    <td class="py-2 font-medium">{{ m.gene }}</td>
+                                    <td class="py-2">{{ m.logFC }}</td>
+                                    <td class="py-2">{{ m.padj }}</td>
+                                    <td class="py-2">{{ m.match }}</td>
+                                    <td class="py-2">{{ m.cluster }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4" *ngIf="activeTab==='markers'">
+                <!-- Full marker table if you want a dedicated tab -->
+                <div class="overflow-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-xs text-slate-500">
+                            <tr>
+                                <th class="py-2">Gene</th>
+                                <th class="py-2">logFC</th>
+                                <th class="py-2">adj-p</th>
+                                <th class="py-2">Known Match</th>
+                                <th class="py-2">Cluster</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let m of markers" class="border-t">
+                                <td class="py-2 font-medium">{{ m.gene }}</td>
+                                <td class="py-2">{{ m.logFC }}</td>
+                                <td class="py-2">{{ m.padj }}</td>
+                                <td class="py-2">{{ m.match }}</td>
+                                <td class="py-2">{{ m.cluster }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ─────────────────────────────────────────────
+                 NOVEL CELL DETECTION PANEL  (Figure 2A)
+            ───────────────────────────────────────────── -->
+            <div class="p-6 space-y-6" *ngIf="activeTab==='novel'">
+
+                <!-- Empty state -->
+                <div *ngIf="!novelResults" class="flex flex-col items-center justify-center py-16 text-slate-400">
+                    <svg class="mb-4 h-12 w-12 opacity-40" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,17V13H7L12,7L17,13H13V17H11Z"/>
+                    </svg>
+                    <p class="text-sm">No novel cell detection results yet. Run an analysis to detect novel cell types.</p>
+                </div>
+
+                <ng-container *ngIf="novelResults">
+
+                    <!-- Summary stat cards -->
+                    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                        <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+                            <p class="text-xs font-medium text-indigo-500 uppercase tracking-wide">Novel Cells</p>
+                            <p class="mt-1 text-2xl font-bold text-indigo-700">{{ novelResults.novel_cells_count | number }}</p>
+                            <p class="text-xs text-indigo-400">{{ novelResults.novel_cells_percentage | number:'1.1-1' }}% of dataset</p>
+                        </div>
+                        <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Cells</p>
+                            <p class="mt-1 text-2xl font-bold text-slate-700">{{ novelResults.total_cells | number }}</p>
+                        </div>
+                        <div class="rounded-2xl border border-violet-100 bg-violet-50 p-4">
+                            <p class="text-xs font-medium text-violet-500 uppercase tracking-wide">Components</p>
+                            <p class="mt-1 text-2xl font-bold text-violet-700">{{ novelResults.n_novel_components }}</p>
+                            <p class="text-xs text-violet-400">distinct novel groups</p>
+                        </div>
+                        <div class="rounded-2xl border border-sky-100 bg-sky-50 p-4">
+                            <p class="text-xs font-medium text-sky-500 uppercase tracking-wide">Novelty Threshold</p>
+                            <p class="mt-1 text-2xl font-bold text-sky-700">{{ novelResults.novelty_threshold | number:'1.3-3' }}</p>
+                            <p class="text-xs text-sky-400">p90 cut-off</p>
+                        </div>
+                    </div>
+
+                    <!-- Score distribution row -->
+                    <div *ngIf="novelResults.novelty_score_stats" class="rounded-2xl border border-slate-100 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-semibold text-slate-700">Novelty Score Distribution</h3>
+                        <div class="flex flex-wrap gap-6 text-sm">
+                            <div><span class="text-slate-400">Mean</span> <span class="ml-1 font-semibold">{{ novelResults.novelty_score_stats.mean | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">Std</span> <span class="ml-1 font-semibold">{{ novelResults.novelty_score_stats.std | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">Min</span> <span class="ml-1 font-semibold">{{ novelResults.novelty_score_stats.min | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">Max</span> <span class="ml-1 font-semibold">{{ novelResults.novelty_score_stats.max | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">p90</span> <span class="ml-1 font-semibold text-indigo-600">{{ novelResults.novelty_score_stats.p90 | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">p95</span> <span class="ml-1 font-semibold">{{ novelResults.novelty_score_stats.p95 | number:'1.3-3' }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Notebook section 12.5: pseudo-novel validation visualizations -->
+                    <div *ngIf="pseudoNovelValidationImage || pseudoNovelDistributionImage" class="rounded-2xl border border-indigo-100 bg-white p-4 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="text-sm font-semibold text-slate-700">Pseudo-Novel Cell Validation</h3>
+                            <div *ngIf="pseudoNovelSummary" class="flex flex-wrap gap-2 text-xs text-indigo-700">
+                                <span class="rounded-full bg-indigo-50 px-2 py-1">Leiden {{ pseudoNovelSummary.target_cluster }}</span>
+                                <span class="rounded-full bg-indigo-50 px-2 py-1">{{ pseudoNovelSummary.held_out_cells | number }} held out</span>
+                                <span class="rounded-full bg-indigo-50 px-2 py-1">{{ pseudoNovelSummary.detection_rate | number:'1.1-1' }}% detected</span>
+                            </div>
+                        </div>
+                        <img *ngIf="pseudoNovelValidationImage"
+                             [src]="'data:image/png;base64,' + pseudoNovelValidationImage"
+                             alt="Pseudo-novel cell validation UMAP" class="w-full h-auto rounded-xl border border-slate-100">
+                        <img *ngIf="pseudoNovelDistributionImage"
+                             [src]="'data:image/png;base64,' + pseudoNovelDistributionImage"
+                             alt="Pseudo-novel score distributions" class="w-full h-auto rounded-xl border border-slate-100">
+                    </div>
+
+                    <!-- Component table + detail pane -->
+                    <div class="grid gap-4 lg:grid-cols-3">
+
+                        <!-- Component list -->
+                        <div class="lg:col-span-2 overflow-auto rounded-2xl border border-slate-100">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Component</th>
+                                        <th class="px-4 py-3">Size</th>
+                                        <th class="px-4 py-3">% Dataset</th>
+                                        <th class="px-4 py-3">Mean Score</th>
+                                        <th class="px-4 py-3">Max Score</th>
+                                        <th class="px-4 py-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let comp of novelResults.component_summaries"
+                                        class="border-t border-slate-100 transition-colors hover:bg-indigo-50/40 cursor-pointer"
+                                        [class.bg-indigo-50]="selectedNovelComponent?.component_id === comp.component_id"
+                                        (click)="selectedNovelComponent = comp">
+                                        <td class="px-4 py-3">
+                                            <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                                                #{{ comp.component_id }}
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 font-medium">{{ comp.size | number }}</td>
+                                        <td class="px-4 py-3">{{ comp.percentage_of_dataset | number:'1.1-1' }}%</td>
+                                        <td class="px-4 py-3">{{ comp.mean_novelty_score | number:'1.3-3' }}</td>
+                                        <td class="px-4 py-3">{{ comp.max_novelty_score | number:'1.3-3' }}</td>
+                                        <td class="px-4 py-3">
+                                            <button class="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs text-indigo-700 hover:bg-indigo-100">
+                                                View Markers
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="!novelResults.component_summaries?.length">
+                                        <td colspan="6" class="px-4 py-8 text-center text-slate-400 text-sm">No novel components detected</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Detail card for selected component -->
+                        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/30 p-4">
+                            <ng-container *ngIf="selectedNovelComponent; else noComponentSelected">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white">
+                                        Component #{{ selectedNovelComponent.component_id }}
+                                    </span>
+                                    <span class="text-xs text-slate-500">{{ selectedNovelComponent.size | number }} cells</span>
+                                </div>
+
+                                <!-- Existing annotation breakdown -->
+                                <div *ngIf="selectedNovelComponent.existing_annotation" class="mb-4">
+                                    <p class="mb-2 text-xs font-semibold text-slate-600 uppercase tracking-wide">Existing Annotations</p>
+                                    <div class="space-y-1">
+                                        <div *ngFor="let annot of selectedNovelComponent.existing_annotation | keyvalue"
+                                             class="flex items-center justify-between text-xs">
+                                            <span class="text-slate-600">{{ annot.key }}</span>
+                                            <span class="font-semibold text-indigo-700">{{ annot.value }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Marker genes for this component -->
+                                <div *ngIf="novelMarkers[selectedNovelComponent.component_id]?.length">
+                                    <p class="mb-2 text-xs font-semibold text-slate-600 uppercase tracking-wide">Top Marker Genes</p>
+                                    <div class="space-y-1">
+                                        <div *ngFor="let mg of (novelMarkers[selectedNovelComponent.component_id] | slice:0:10)"
+                                             class="flex items-center justify-between rounded-lg bg-white px-3 py-1.5 text-xs shadow-sm">
+                                            <span class="font-semibold text-slate-700">{{ mg.gene }}</span>
+                                            <div class="flex gap-2 text-slate-500">
+                                                <span>log2FC {{ mg.log2fc | number:'1.2-2' }}</span>
+                                                <span>p={{ mg.pval_adj | number:'1.2-2' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="!novelMarkers[selectedNovelComponent.component_id]?.length"
+                                     class="mt-2 text-xs text-slate-400">
+                                    No marker genes computed for component #{{ selectedNovelComponent.component_id }}.
+                                </div>
+                            </ng-container>
+                            <ng-template #noComponentSelected>
+                                <p class="text-center text-sm text-slate-400 py-8">Select a component to view its marker genes and annotation breakdown.</p>
+                            </ng-template>
+                        </div>
+                    </div>
+
+                    <!-- ⚡ Optuna results for Novel models -->
+                    <div class="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-indigo-50 p-4">
+                        <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">⚡</span>
+                                <p class="text-sm font-semibold text-violet-800">Optimised Parameters — Novel Cell Models</p>
+                                <span *ngIf="optimizationResults" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">✅ Done</span>
+                            </div>
+                            <button (click)="runOptimization(); activeTab='validation'; validationActiveTab='optimization'" [disabled]="isRunningOptimization"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow transition-all hover:from-violet-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span *ngIf="!isRunningOptimization">⚡ Optimise</span>
+                                <span *ngIf="isRunningOptimization" class="flex items-center gap-1.5">
+                                    <span class="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                                    {{ optimizationProgress }}%
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- Results cards for RCTA Novel + scNovel -->
+                        <div *ngIf="optimizationResults; else noOptNovel" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <ng-container *ngFor="let row of optimizationResults.summary">
+                                <div *ngIf="row.model_key === 'rcta_novel' || row.model_key === 'scnovel'"
+                                     class="rounded-xl bg-white border border-violet-100 p-3 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-xs font-bold text-slate-700">{{ row.model }}</p>
+                                        <span *ngIf="row.n_trials > 0" class="rounded-full bg-violet-100 px-2 py-0.5 text-xs text-violet-700">{{ row.n_trials }} trials</span>
+                                        <span *ngIf="row.n_trials === 0" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">not tuned</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 text-xs">
+                                        <div class="rounded-lg bg-slate-50 px-2 py-1.5">
+                                            <p class="text-slate-400 mb-0.5">AUROC</p>
+                                            <p class="font-mono font-semibold text-slate-700">{{ vFmt(row.before_auroc) }} → <span [ngClass]="deltaClass(row.delta_auroc)">{{ vFmt(row.after_auroc) }}</span></p>
+                                            <p class="font-mono text-xs" [ngClass]="deltaClass(row.delta_auroc)">{{ deltaLabel(row.delta_auroc) }}</p>
+                                        </div>
+                                        <div class="rounded-lg bg-slate-50 px-2 py-1.5">
+                                            <p class="text-slate-400 mb-0.5">F1</p>
+                                            <p class="font-mono font-semibold text-slate-700">{{ vFmt(row.before_f1) }} → <span [ngClass]="deltaClass(row.delta_f1)">{{ vFmt(row.after_f1) }}</span></p>
+                                            <p class="font-mono text-xs" [ngClass]="deltaClass(row.delta_f1)">{{ deltaLabel(row.delta_f1) }}</p>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="row.n_trials > 0 && (row.best_params | keyvalue)?.length" class="border-t border-slate-100 pt-2 space-y-1">
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Best Params</p>
+                                        <div *ngFor="let p of row.best_params | keyvalue" class="flex justify-between text-xs">
+                                            <span class="font-mono text-slate-500">{{ p.key }}</span>
+                                            <span class="font-semibold text-slate-800">{{ $any(p.value) | number:'1.0-4' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <ng-template #noOptNovel>
+                            <p class="text-xs text-violet-600 italic">Run Optuna optimisation to see improved parameters for RCTA Novel and scNovel DNN.</p>
+                        </ng-template>
+                    </div>
+
+                </ng-container>
+            </div>
+
+            <!-- ─────────────────────────────────────────────
+                 RARE CELL DETECTION PANEL  (Figure 2B)
+            ───────────────────────────────────────────── -->
+            <div class="p-6 space-y-6" *ngIf="activeTab==='rare'">
+
+                <!-- Empty state -->
+                <div *ngIf="!rareResults" class="flex flex-col items-center justify-center py-16 text-slate-400">
+                    <svg class="mb-4 h-12 w-12 opacity-40" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/>
+                    </svg>
+                    <p class="text-sm">No rare cell detection results yet. Run an analysis to identify rare populations.</p>
+                </div>
+
+                <ng-container *ngIf="rareResults">
+
+                    <!-- Summary stat cards -->
+                    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                        <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4">
+                            <p class="text-xs font-medium text-rose-500 uppercase tracking-wide">Rare Cells</p>
+                            <p class="mt-1 text-2xl font-bold text-rose-700">{{ rareResults.rare_cells_count | number }}</p>
+                            <p class="text-xs text-rose-400">{{ rareResults.rare_cells_percentage | number:'1.1-1' }}% of dataset</p>
+                        </div>
+                        <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Cells</p>
+                            <p class="mt-1 text-2xl font-bold text-slate-700">{{ rareResults.total_cells | number }}</p>
+                        </div>
+                        <div class="rounded-2xl border border-amber-100 bg-amber-50 p-4">
+                            <p class="text-xs font-medium text-amber-500 uppercase tracking-wide">Candidates</p>
+                            <p class="mt-1 text-2xl font-bold text-amber-700">{{ rareResults.candidate_clusters }}</p>
+                            <p class="text-xs text-amber-400">before validation</p>
+                        </div>
+                        <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                            <p class="text-xs font-medium text-emerald-500 uppercase tracking-wide">Validated</p>
+                            <p class="mt-1 text-2xl font-bold text-emerald-700">{{ rareResults.validated_clusters }}</p>
+                            <p class="text-xs text-emerald-400">passed all checks</p>
+                        </div>
+                    </div>
+
+                    <!-- Deviation score stats -->
+                    <div *ngIf="rareResults.deviation_score_stats" class="rounded-2xl border border-slate-100 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-semibold text-slate-700">Centroid Deviation Score Statistics</h3>
+                        <div class="flex flex-wrap gap-6 text-sm">
+                            <div><span class="text-slate-400">Mean</span> <span class="ml-1 font-semibold">{{ rareResults.deviation_score_stats.mean | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">Std</span> <span class="ml-1 font-semibold">{{ rareResults.deviation_score_stats.std | number:'1.3-3' }}</span></div>
+                            <div><span class="text-slate-400">Max</span> <span class="ml-1 font-semibold text-rose-600">{{ rareResults.deviation_score_stats.max | number:'1.3-3' }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Notebook section 10: rare-cell visualizations -->
+                    <div *ngIf="rareCellsUmapImage || deviationDistributionImage" class="rounded-2xl border border-rose-100 bg-white p-4 space-y-4">
+                        <h3 class="text-sm font-semibold text-slate-700">Rare Cell Visualizations</h3>
+                        <img *ngIf="rareCellsUmapImage"
+                             [src]="'data:image/png;base64,' + rareCellsUmapImage"
+                             alt="Rare cells UMAP" class="w-full h-auto rounded-xl border border-slate-100">
+                        <img *ngIf="deviationDistributionImage"
+                             [src]="'data:image/png;base64,' + deviationDistributionImage"
+                             alt="Deviation score distribution" class="w-full h-auto rounded-xl border border-slate-100">
+                    </div>
+
+                    <!-- Cluster table + detail pane -->
+                    <div class="grid gap-4 lg:grid-cols-3">
+
+                        <!-- Rare cluster list -->
+                        <div class="lg:col-span-2 overflow-auto rounded-2xl border border-slate-100">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Cluster</th>
+                                        <th class="px-4 py-3">Source Label</th>
+                                        <th class="px-4 py-3">Type</th>
+                                        <th class="px-4 py-3">Size</th>
+                                        <th class="px-4 py-3">Fraction</th>
+                                        <th class="px-4 py-3">Coherence</th>
+                                        <th class="px-4 py-3">Stability</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let rc of rareResults.rare_clusters"
+                                        class="border-t border-slate-100 transition-colors hover:bg-rose-50/40 cursor-pointer"
+                                        [class.bg-rose-50]="selectedRareCluster?.cluster_id === rc.cluster_id"
+                                        (click)="selectedRareCluster = rc">
+                                        <td class="px-4 py-3">
+                                            <span class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                                                #{{ rc.cluster_id }}
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 font-medium truncate max-w-[8rem]" [title]="rc.source_label">{{ rc.source_label }}</td>
+                                        <td class="px-4 py-3">
+                                            <span class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                                  [ngClass]="rc.type === 'small_cluster' ? 'bg-violet-100 text-violet-700' : 'bg-orange-100 text-orange-700'">
+                                                {{ rc.type === 'small_cluster' ? 'Small Cluster' : 'Outlier' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3">{{ rc.size | number }}</td>
+                                        <td class="px-4 py-3">{{ (rc.fraction * 100) | number:'1.2-2' }}%</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="h-1.5 w-16 rounded-full bg-slate-200">
+                                                    <div class="h-1.5 rounded-full bg-emerald-500"
+                                                         [style.width.%]="rc.validation.marker_coherence * 100"></div>
+                                                </div>
+                                                <span class="text-xs">{{ rc.validation.marker_coherence | number:'1.2-2' }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="h-1.5 w-16 rounded-full bg-slate-200">
+                                                    <div class="h-1.5 rounded-full bg-sky-500"
+                                                         [style.width.%]="rc.validation.cluster_stability * 100"></div>
+                                                </div>
+                                                <span class="text-xs">{{ rc.validation.cluster_stability | number:'1.2-2' }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="!rareResults.rare_clusters?.length">
+                                        <td colspan="7" class="px-4 py-8 text-center text-slate-400 text-sm">No validated rare clusters found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Detail card for selected rare cluster -->
+                        <div class="rounded-2xl border border-rose-100 bg-rose-50/30 p-4">
+                            <ng-container *ngIf="selectedRareCluster; else noClusterSelected">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white">
+                                        Cluster #{{ selectedRareCluster.cluster_id }}
+                                    </span>
+                                    <span [ngClass]="selectedRareCluster.validation.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'"
+                                          class="rounded-full px-2 py-0.5 text-xs font-medium">
+                                        {{ selectedRareCluster.validation.passed ? '✓ Validated' : '✗ Failed' }}
+                                    </span>
+                                </div>
+
+                                <div class="mb-4 space-y-2 text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">Source label</span>
+                                        <span class="font-semibold text-slate-700">{{ selectedRareCluster.source_label }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">Size</span>
+                                        <span class="font-semibold">{{ selectedRareCluster.size | number }} cells</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">Fraction</span>
+                                        <span class="font-semibold">{{ (selectedRareCluster.fraction * 100) | number:'1.3-3' }}%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">Coherence</span>
+                                        <span class="font-semibold text-emerald-600">{{ selectedRareCluster.validation.marker_coherence | number:'1.3-3' }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">Stability</span>
+                                        <span class="font-semibold text-sky-600">{{ selectedRareCluster.validation.cluster_stability | number:'1.3-3' }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">Distinctness</span>
+                                        <span class="font-semibold text-violet-600">{{ selectedRareCluster.validation.biological_distinctness | number:'1.3-3' }}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Marker genes for this cluster -->
+                                <div *ngIf="rareResults.marker_genes && rareResults.marker_genes[selectedRareCluster.cluster_id]?.length">
+                                    <p class="mb-2 text-xs font-semibold text-slate-600 uppercase tracking-wide">Top Marker Genes</p>
+                                    <div class="space-y-1">
+                                        <div *ngFor="let mg of (rareResults.marker_genes[selectedRareCluster.cluster_id] | slice:0:10)"
+                                             class="flex items-center justify-between rounded-lg bg-white px-3 py-1.5 text-xs shadow-sm">
+                                            <span class="font-semibold text-slate-700">{{ mg.gene }}</span>
+                                            <div class="flex gap-2 text-slate-500">
+                                                <span>log2FC {{ mg.log2fc | number:'1.2-2' }}</span>
+                                                <span>p={{ mg.pval_adj | number:'1.2-2' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="!rareResults.marker_genes?.[selectedRareCluster.cluster_id]?.length"
+                                     class="mt-2 text-xs text-slate-400">
+                                    No marker genes available for this cluster.
+                                </div>
+                            </ng-container>
+                            <ng-template #noClusterSelected>
+                                <p class="text-center text-sm text-slate-400 py-8">Select a cluster to view validation metrics and marker genes.</p>
+                            </ng-template>
+                        </div>
+                    </div>
+
+                    <!-- Iterative refinement log -->
+                    <div *ngIf="rareResults.iteration_log?.length" class="rounded-2xl border border-slate-100 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-semibold text-slate-700">Iterative Refinement Log</h3>
+                        <div class="overflow-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="text-slate-500 uppercase tracking-wide">
+                                    <tr>
+                                        <th class="py-2 pr-6">Iteration</th>
+                                        <th class="py-2 pr-6">Rare Count</th>
+                                        <th class="py-2">New This Round</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let log of rareResults.iteration_log" class="border-t border-slate-100">
+                                        <td class="py-2 pr-6 font-medium">{{ log.iteration }}</td>
+                                        <td class="py-2 pr-6">{{ log.rare_count | number }}</td>
+                                        <td class="py-2">
+                                            <span [ngClass]="log.new_this_round > 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'">
+                                                +{{ log.new_this_round }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ⚡ Optuna results for Rare models -->
+                    <div class="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-orange-50 p-4">
+                        <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">⚡</span>
+                                <p class="text-sm font-semibold text-rose-800">Optimised Parameters — Rare Cell Models</p>
+                                <span *ngIf="optimizationResults" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">✅ Done</span>
+                            </div>
+                            <button (click)="runOptimization(); activeTab='validation'; validationActiveTab='optimization'" [disabled]="isRunningOptimization"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-rose-600 to-orange-500 px-3 py-1.5 text-xs font-semibold text-white shadow transition-all hover:from-rose-700 hover:to-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span *ngIf="!isRunningOptimization">⚡ Optimise</span>
+                                <span *ngIf="isRunningOptimization" class="flex items-center gap-1.5">
+                                    <span class="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                                    {{ optimizationProgress }}%
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- Results cards for RCTA Rare + CIARA -->
+                        <div *ngIf="optimizationResults; else noOptRare" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <ng-container *ngFor="let row of optimizationResults.summary">
+                                <div *ngIf="row.model_key === 'rcta_rare' || row.model_key === 'ciara'"
+                                     class="rounded-xl bg-white border border-rose-100 p-3 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-xs font-bold text-slate-700">{{ row.model }}</p>
+                                        <span *ngIf="row.n_trials > 0" class="rounded-full bg-rose-100 px-2 py-0.5 text-xs text-rose-700">{{ row.n_trials }} trials</span>
+                                        <span *ngIf="row.n_trials === 0" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">not tuned</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 text-xs">
+                                        <div class="rounded-lg bg-slate-50 px-2 py-1.5">
+                                            <p class="text-slate-400 mb-0.5">AUROC</p>
+                                            <p class="font-mono font-semibold text-slate-700">{{ vFmt(row.before_auroc) }} → <span [ngClass]="deltaClass(row.delta_auroc)">{{ vFmt(row.after_auroc) }}</span></p>
+                                            <p class="font-mono text-xs" [ngClass]="deltaClass(row.delta_auroc)">{{ deltaLabel(row.delta_auroc) }}</p>
+                                        </div>
+                                        <div class="rounded-lg bg-slate-50 px-2 py-1.5">
+                                            <p class="text-slate-400 mb-0.5">F1</p>
+                                            <p class="font-mono font-semibold text-slate-700">{{ vFmt(row.before_f1) }} → <span [ngClass]="deltaClass(row.delta_f1)">{{ vFmt(row.after_f1) }}</span></p>
+                                            <p class="font-mono text-xs" [ngClass]="deltaClass(row.delta_f1)">{{ deltaLabel(row.delta_f1) }}</p>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="row.n_trials > 0 && (row.best_params | keyvalue)?.length" class="border-t border-slate-100 pt-2 space-y-1">
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Best Params</p>
+                                        <div *ngFor="let p of row.best_params | keyvalue" class="flex justify-between text-xs">
+                                            <span class="font-mono text-slate-500">{{ p.key }}</span>
+                                            <span class="font-semibold text-slate-800">{{ $any(p.value) | number:'1.0-4' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <ng-template #noOptRare>
+                            <p class="text-xs text-rose-600 italic">Run Optuna optimisation to see improved parameters for RCTA Rare and CIARA.</p>
+                        </ng-template>
+                    </div>
+
+                </ng-container>
+            </div>
+
+            <!-- ─────────────────────────────────────────────
+                 VALIDATION RESULTS PANEL  (4-Model Comparison)
+            ───────────────────────────────────────────── -->
+            <div class="p-6 space-y-5" *ngIf="activeTab==='validation'">
+
+                <!-- Running state -->
+                <div *ngIf="isRunningValidation" class="space-y-3">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-medium text-slate-700">Running all 4 models…</span>
+                        <span class="font-mono text-teal-600">{{ validationProgress }}%</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-slate-200">
+                        <div class="h-2 rounded-full bg-gradient-to-r from-teal-500 to-green-500 transition-all duration-500"
+                             [style.width.%]="validationProgress"></div>
+                    </div>
+                    <div class="rounded-xl bg-slate-900 p-3 max-h-28 overflow-y-auto">
+                        <p *ngFor="let l of validationLogs" class="text-xs font-mono text-green-400">{{ l }}</p>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div *ngIf="!isRunningValidation && !validationResults"
+                     class="flex flex-col items-center justify-center py-14 text-slate-400 text-sm text-center">
+                    <ng-container *ngIf="validationClusterCheckImage; else noValidationPlotYet">
+                        <div class="w-full rounded-2xl border border-teal-100 bg-white p-4 text-left">
+                            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                                <h3 class="text-sm font-semibold text-slate-700">Validation Cluster UMAP Verification</h3>
+                                <div class="flex flex-wrap gap-2 text-xs text-teal-700">
+                                    <span class="rounded-full bg-teal-50 px-2 py-1">Leiden {{ validationClusterCheck?.cluster_id }}</span>
+                                    <span class="rounded-full bg-teal-50 px-2 py-1">{{ validationClusterCheck?.n_cells | number }} cells</span>
+                                    <span class="rounded-full bg-teal-50 px-2 py-1">{{ validationClusterCheck?.dominant_cell_type }}</span>
+                                </div>
+                            </div>
+                            <img [src]="'data:image/png;base64,' + validationClusterCheckImage"
+                                 alt="Validation cluster UMAP verification" class="w-full h-auto rounded-xl border border-slate-100">
+                        </div>
+                    </ng-container>
+                    <ng-template #noValidationPlotYet>
+                        <svg class="mb-4 h-12 w-12 opacity-40" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M22,21H2V3H4V19H6V10H10V19H12V6H16V19H18V14H22V21Z"/>
+                        </svg>
+                        <p>Select a preprocessed dataset in the sidebar and click <strong>"Run 4 Models"</strong>.</p>
+                    </ng-template>
+                </div>
+
+                <!-- Results -->
+                <ng-container *ngIf="validationResults && !isRunningValidation">
+
+                    <!-- Target banner -->
+                    <div class="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>
+                            Target cluster:
+                            <strong class="font-mono">{{ validationResults.validation_target?.cluster_id }}</strong>
+                            · {{ validationResults.validation_target?.n_cells }} cells
+                            · {{ validationResults.validation_target?.fraction_pct | number:'1.1-1' }}%
+                            &nbsp;—&nbsp;Best model: <strong>{{ validationBestModel() }}</strong>
+                        </span>
+                    </div>
+
+                    <!-- Cluster check badge -->
+                    <ng-container *ngIf="validationResults.validation_target?.cluster_check as cc">
+                        <div class="flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium"
+                             [ngClass]="cc.compact ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                                                   : 'bg-amber-50 border border-amber-200 text-amber-800'">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                                <path *ngIf="cc.compact"
+                                      d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L6.5,12L7.91,10.59L11,13.67L16.59,8.09L18,9.5L11,16.5Z"/>
+                                <path *ngIf="!cc.compact"
+                                      d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
+                            </svg>
+                            <span *ngIf="cc.compact">
+                                Cluster check passed — Leiden {{ validationResults.validation_target?.cluster_id }}
+                                is compact (1 cluster, dominant type: {{ cc.dominant_cell_type }})
+                            </span>
+                            <span *ngIf="!cc.compact">
+                                Cluster check warning — target mask spans {{ cc.n_leiden_unique }} Leiden clusters
+                            </span>
+                        </div>
+
+                        <!-- Cluster check UMAP -->
+                        <div *ngIf="cc.umap_png" class="rounded-xl overflow-hidden border border-slate-200">
+                            <p class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border-b border-slate-200">
+                                Validation Cluster UMAP Verification
+                            </p>
+                            <img [src]="'data:image/png;base64,' + cc.umap_png"
+                                 alt="Cluster check UMAP" class="w-full h-auto">
+                        </div>
+                    </ng-container>
+
+                    <!-- ─── Best Model Winner ─── -->
+                    <div *ngIf="bestValidationResult"
+                         class="rounded-2xl border-2 border-emerald-400 bg-gradient-to-br from-emerald-50 to-teal-50 p-5 shadow">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-xl">🏆</span>
+                                    <h3 class="text-base font-bold text-emerald-800">Best Model: {{ validationBestModel() }}</h3>
+                                    <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">Highest AUROC</span>
+                                </div>
+                                <p class="text-xs text-emerald-600">Achieves the highest discrimination score on the validation target cluster.</p>
+                            </div>
+                            <button (click)="interpretMarkerGenes()" [disabled]="isInterpretingMarkers"
+                                class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow transition-all hover:from-violet-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
+                                <span *ngIf="!isInterpretingMarkers">🧬 Interpret Marker Genes</span>
+                                <span *ngIf="isInterpretingMarkers" class="flex items-center gap-2">
+                                    <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                                    Interpreting...
+                                </span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 sm:grid-cols-6 mb-4">
+                            <ng-container *ngIf="bestValidationResult as r">
+                                <div class="rounded-xl bg-white border border-emerald-200 p-3 text-center">
+                                    <p class="text-xs text-slate-400 mb-0.5">AUROC</p>
+                                    <p class="text-xl font-bold font-mono" [class]="vMetricColor(r.auroc)">{{ vFmt(r.auroc) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-white border border-emerald-200 p-3 text-center">
+                                    <p class="text-xs text-slate-400 mb-0.5">F1</p>
+                                    <p class="text-xl font-bold font-mono" [class]="vMetricColor(r.f1)">{{ vFmt(r.f1) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-white border border-emerald-200 p-3 text-center">
+                                    <p class="text-xs text-slate-400 mb-0.5">Precision</p>
+                                    <p class="text-xl font-bold font-mono" [class]="vMetricColor(r.precision)">{{ vFmt(r.precision) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-white border border-emerald-200 p-3 text-center">
+                                    <p class="text-xs text-slate-400 mb-0.5">Recall</p>
+                                    <p class="text-xl font-bold font-mono" [class]="vMetricColor(r.recall)">{{ vFmt(r.recall) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-white border border-emerald-200 p-3 text-center">
+                                    <p class="text-xs text-slate-400 mb-0.5">Specificity</p>
+                                    <p class="text-xl font-bold font-mono" [class]="vMetricColor(r.specificity)">{{ vFmt(r.specificity) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-white border border-emerald-200 p-3 text-center">
+                                    <p class="text-xs text-slate-400 mb-0.5">Bal. Acc.</p>
+                                    <p class="text-xl font-bold font-mono" [class]="vMetricColor(r.balanced_accuracy)">{{ vFmt(r.balanced_accuracy) }}</p>
+                                </div>
+                            </ng-container>
+                        </div>
+
+                        <div *ngIf="bestValidationResult.roc_curve" class="rounded-xl bg-white border border-emerald-200 p-3 max-w-xs">
+                            <p class="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wide">ROC Curve</p>
+                            <svg viewBox="0 0 200 180" class="w-full" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="0" y1="0" x2="0" y2="180" stroke="#e2e8f0" stroke-width="1"/>
+                                <line x1="0" y1="180" x2="200" y2="180" stroke="#e2e8f0" stroke-width="1"/>
+                                <line x1="0" y1="180" x2="200" y2="0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+                                <path [attr.d]="getValidationRocPath(bestValidationModelKey, 200, 180)"
+                                      fill="none" stroke="#10b981" stroke-width="2.5"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                                <text x="6" y="16" fill="#94a3b8" font-size="10" font-family="monospace">AUC={{ vFmt(bestValidationResult.auroc) }}</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- ─── Marker Gene Interpretation ─── -->
+                    <div *ngIf="markerInterpretation"
+                         class="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-purple-50 p-5">
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <span class="text-base">🧬</span>
+                            <h3 class="text-sm font-bold text-violet-800">Marker Gene Interpretation</h3>
+                            <span class="rounded-full px-2 py-0.5 text-xs font-semibold"
+                                  [ngClass]="markerInterpretation.confidence === 'high'   ? 'bg-emerald-100 text-emerald-700' :
+                                             markerInterpretation.confidence === 'medium' ? 'bg-amber-100 text-amber-700' :
+                                                                                            'bg-slate-100 text-slate-500'">
+                                {{ markerInterpretation.confidence ?? '—' }} confidence
+                            </span>
+                            <span class="ml-auto text-xs text-violet-500">
+                                {{ markerInterpretation.genes_recognized }}/{{ markerInterpretation.genes_analyzed }} genes recognised
+                            </span>
+                        </div>
+
+                        <div *ngIf="markerInterpretation.error"
+                             class="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+                            {{ markerInterpretation.error }}
+                        </div>
+
+                        <ng-container *ngIf="!markerInterpretation.error">
+                            <div class="rounded-xl bg-white border border-violet-100 p-4 mb-4 text-sm text-slate-700 leading-relaxed">
+                                {{ markerInterpretation.interpretation }}
+                            </div>
+
+                            <div *ngIf="markerInterpretation.ranked_cell_types?.length" class="mb-4">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Predicted Cell Types</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span *ngFor="let ct of markerInterpretation.ranked_cell_types; let i = index"
+                                          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                                          [ngClass]="i === 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
+                                                     i <= 2  ? 'bg-violet-100 text-violet-800 border border-violet-200' :
+                                                               'bg-slate-100 text-slate-600 border border-slate-200'">
+                                        <span *ngIf="i === 0">🏆</span>
+                                        {{ ct.cell_type }}
+                                        <span class="opacity-60">({{ ct.supporting_genes }})</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div *ngIf="(markerInterpretation.gene_annotations | keyvalue)?.length">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Recognised Gene Markers</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <div *ngFor="let g of markerInterpretation.gene_annotations | keyvalue"
+                                         class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5">
+                                        <span class="font-mono font-semibold text-xs text-slate-700">{{ g.key }}</span>
+                                        <span class="text-xs text-slate-400 ml-1">→ {{ $any(g.value).join(', ') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+
+                    <!-- ─── All Models Comparison (collapsible) ─── -->
+                    <details class="group rounded-xl border border-slate-200 overflow-hidden">
+                        <summary class="flex cursor-pointer select-none items-center justify-between bg-slate-50 px-4 py-3 hover:bg-slate-100 transition-colors">
+                            <span class="text-sm font-semibold text-slate-700">All Models Comparison</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">RCTA Rare · RCTA Novel · CIARA · scNovel</span>
+                                <svg class="h-4 w-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M7 10l5 5 5-5z"/>
+                                </svg>
+                            </div>
+                        </summary>
+                        <div class="p-4 space-y-4">
+
+                    <!-- Sub-tab bar -->
+                    <div class="flex gap-1 border-b border-slate-200 flex-wrap">
+                        <button *ngFor="let t of [{key:'overview',label:'Overview'},{key:'roc',label:'ROC'},{key:'confusion',label:'Confusion'},{key:'fractions',label:'Per-Fraction'},{key:'summary',label:'Summary Plot'},{key:'optimization',label:'⚡ Optimisation'}]"
+                            (click)="validationActiveTab=$any(t.key)"
+                            [class.border-teal-500]="validationActiveTab===t.key"
+                            [class.text-teal-700]="validationActiveTab===t.key"
+                            [class.border-transparent]="validationActiveTab!==t.key"
+                            [class.text-slate-500]="validationActiveTab!==t.key"
+                            [class.border-violet-500]="validationActiveTab===t.key && t.key==='optimization'"
+                            [class.text-violet-700]="validationActiveTab===t.key && t.key==='optimization'"
+                            class="px-4 py-2 text-xs font-semibold border-b-2 transition-colors hover:text-slate-800">
+                            {{ t.label }}
+                        </button>
+                    </div>
+
+                    <!-- Overview: summary table + metric cards -->
+                    <ng-container *ngIf="validationActiveTab==='overview'">
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-xs">
+                                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Model</th>
+                                        <th class="px-3 py-2 text-center">AUROC</th>
+                                        <th class="px-3 py-2 text-center">F1</th>
+                                        <th class="px-3 py-2 text-center">Precision</th>
+                                        <th class="px-3 py-2 text-center">Recall</th>
+                                        <th class="px-3 py-2 text-center">Specificity</th>
+                                        <th class="px-3 py-2 text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr *ngFor="let row of validationSummaryRows" class="hover:bg-slate-50 transition">
+                                        <td class="px-3 py-2 font-semibold">{{ row.model }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.auroc)">{{ vFmt(row.auroc) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.f1)">{{ vFmt(row.f1) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.precision)">{{ vFmt(row.precision) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.recall)">{{ vFmt(row.recall) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.specificity)">{{ vFmt(row.specificity) }}</td>
+                                        <td class="px-3 py-2 text-center">
+                                            <span class="rounded-full px-2 py-0.5 text-xs"
+                                                  [ngClass]="row.status==='success' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'">
+                                                {{ row.status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mini metric cards -->
+                        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div *ngFor="let m of VALIDATION_MODEL_KEYS"
+                                 class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-2.5 h-2.5 rounded-full flex-shrink-0" [style.background]="m.color"></div>
+                                    <span class="text-xs font-semibold text-slate-700 truncate">{{ m.label }}</span>
+                                </div>
+                                <ng-container *ngIf="getValidationCanonical(m.key) as r">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-slate-400">AUROC</span>
+                                        <span class="font-mono" [class]="vMetricColor(r.auroc)">{{ vFmt(r.auroc) }}</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-slate-400">F1</span>
+                                        <span class="font-mono" [class]="vMetricColor(r.f1)">{{ vFmt(r.f1) }}</span>
+                                    </div>
+                                </ng-container>
+                                <ng-container *ngIf="!getValidationCanonical(m.key)">
+                                    <span class="text-xs text-slate-400 italic">unavailable</span>
+                                </ng-container>
+                            </div>
+                        </div>
+
+                        <!-- ⚡ Optuna CTA — always visible on results page -->
+                        <div class="flex items-center justify-between rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-4 py-3">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-violet-800">⚡ Optimise with Optuna</p>
+                                <p class="text-xs text-violet-600 mt-0.5">Bayesian search (12 trials × 3 models) to maximise AUROC. Typical runtime: 1–3 min.</p>
+                            </div>
+                            <div class="ml-4 flex flex-shrink-0 items-center gap-2">
+                                <span *ngIf="optimizationResults" class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">✅ Done</span>
+                                <span *ngIf="isRunningOptimization" class="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-700 animate-pulse">Running…</span>
+                                <button (click)="runOptimization()" [disabled]="isRunningOptimization"
+                                    class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow transition-all hover:from-violet-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <span *ngIf="!isRunningOptimization">⚡ Optimise</span>
+                                    <span *ngIf="isRunningOptimization" class="flex items-center gap-1.5">
+                                        <span class="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                                        {{ optimizationProgress }}%
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- ROC curves -->
+                    <ng-container *ngIf="validationActiveTab==='roc'">
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            <div *ngFor="let m of VALIDATION_MODEL_KEYS"
+                                 class="rounded-xl border border-slate-200 bg-white p-3">
+                                <p class="text-xs font-semibold text-slate-600 mb-1">{{ m.label }}</p>
+                                <ng-container *ngIf="getValidationCanonical(m.key) as r">
+                                    <svg viewBox="0 0 200 200" class="w-full" xmlns="http://www.w3.org/2000/svg">
+                                        <line x1="0" y1="0" x2="0" y2="200" stroke="#e2e8f0" stroke-width="1"/>
+                                        <line x1="0" y1="200" x2="200" y2="200" stroke="#e2e8f0" stroke-width="1"/>
+                                        <line x1="0" y1="200" x2="200" y2="0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 2"/>
+                                        <path [attr.d]="getValidationRocPath(m.key)" fill="none"
+                                              [attr.stroke]="m.color" stroke-width="2.5"
+                                              stroke-linecap="round" stroke-linejoin="round"/>
+                                        <text x="6" y="16" fill="#94a3b8" font-size="10" font-family="monospace">AUC={{ vFmt(r.auroc) }}</text>
+                                    </svg>
+                                </ng-container>
+                                <ng-container *ngIf="!getValidationCanonical(m.key)">
+                                    <div class="h-32 flex items-center justify-center text-xs text-slate-400 italic">unavailable</div>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Confusion matrices -->
+                    <ng-container *ngIf="validationActiveTab==='confusion'">
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            <div *ngFor="let m of VALIDATION_MODEL_KEYS"
+                                 class="rounded-xl border border-slate-200 bg-white p-3">
+                                <p class="text-xs font-semibold text-slate-600 mb-2">{{ m.label }}</p>
+                                <ng-container *ngIf="getValidationConfMatrix(m.key) as cm">
+                                    <div class="grid grid-cols-3 text-center mb-1 text-xs text-slate-400">
+                                        <span></span><span>Neg</span><span>Pos</span>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-1">
+                                        <span class="text-xs text-slate-400 self-center">Neg</span>
+                                        <div class="bg-emerald-50 rounded-lg p-2 text-center">
+                                            <div class="text-emerald-600 font-bold text-sm">{{ cm[0][0] }}</div>
+                                            <div class="text-slate-400 text-xs">TN</div>
+                                        </div>
+                                        <div class="bg-red-50 rounded-lg p-2 text-center">
+                                            <div class="text-red-500 font-bold text-sm">{{ cm[0][1] }}</div>
+                                            <div class="text-slate-400 text-xs">FP</div>
+                                        </div>
+                                        <span class="text-xs text-slate-400 self-center">Pos</span>
+                                        <div class="bg-amber-50 rounded-lg p-2 text-center">
+                                            <div class="text-amber-500 font-bold text-sm">{{ cm[1][0] }}</div>
+                                            <div class="text-slate-400 text-xs">FN</div>
+                                        </div>
+                                        <div class="bg-teal-50 rounded-lg p-2 text-center">
+                                            <div class="text-teal-600 font-bold text-sm">{{ cm[1][1] }}</div>
+                                            <div class="text-slate-400 text-xs">TP</div>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                                <ng-container *ngIf="!getValidationConfMatrix(m.key)">
+                                    <div class="h-24 flex items-center justify-center text-xs text-slate-400 italic">unavailable</div>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Per-fraction -->
+                    <ng-container *ngIf="validationActiveTab==='fractions'">
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <button *ngFor="let m of VALIDATION_MODEL_KEYS"
+                                (click)="selectedValidationModel=m.key"
+                                [class.ring-2]="selectedValidationModel===m.key"
+                                [style.--tw-ring-color]="m.color"
+                                class="px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:text-slate-900 transition ring-offset-1">
+                                {{ m.label }}
+                            </button>
+                        </div>
+                        <div *ngIf="validationFractionRows.length > 0; else noFractions"
+                             class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-xs">
+                                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Fraction %</th>
+                                        <th class="px-3 py-2 text-center">AUROC</th>
+                                        <th class="px-3 py-2 text-center">F1</th>
+                                        <th class="px-3 py-2 text-center">Recall</th>
+                                        <th class="px-3 py-2 text-center">Precision</th>
+                                        <th class="px-3 py-2 text-center">N cells</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr *ngFor="let row of validationFractionRows" class="hover:bg-slate-50 transition">
+                                        <td class="px-3 py-2 font-mono font-semibold text-teal-700">
+                                            {{ row.pct }}%
+                                            <span *ngIf="row.pct===20" class="ml-1 rounded bg-teal-100 px-1 text-teal-600 text-xs">canonical</span>
+                                        </td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.auroc)">{{ vFmt(row.auroc) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.f1)">{{ vFmt(row.f1) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.recall)">{{ vFmt(row.recall) }}</td>
+                                        <td class="px-3 py-2 text-center font-mono" [class]="vMetricColor(row.precision)">{{ vFmt(row.precision) }}</td>
+                                        <td class="px-3 py-2 text-center text-slate-400">{{ row.n_cells }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <ng-template #noFractions>
+                            <p class="text-xs text-slate-400 italic">No per-fraction data for this model. Try RCTA Rare or CIARA.</p>
+                        </ng-template>
+                    </ng-container>
+
+                    <!-- Comprehensive Summary Plot (tab) -->
+                    <ng-container *ngIf="validationActiveTab==='summary'">
+                        <div *ngIf="validationResults.comprehensive_summary_png; else noSummaryPlot"
+                             class="rounded-xl overflow-hidden border border-slate-200">
+                            <img [src]="'data:image/png;base64,' + validationResults.comprehensive_summary_png"
+                                 alt="Comprehensive Summary" class="w-full h-auto">
+                        </div>
+                        <ng-template #noSummaryPlot>
+                            <div *ngIf="validationResults.validation_target?.cluster_check?.umap_png; else noSummaryImage"
+                                 class="rounded-xl overflow-hidden border border-slate-200">
+                                <p class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border-b border-slate-200">
+                                    Validation Cluster UMAP Verification
+                                </p>
+                                <img [src]="'data:image/png;base64,' + validationResults.validation_target?.cluster_check?.umap_png"
+                                     alt="Validation cluster UMAP verification" class="w-full h-auto">
+                            </div>
+                            <ng-template #noSummaryImage>
+                                <p class="text-xs text-slate-400 italic py-4 text-center">Summary plot not available. Re-run validation after restarting the backend.</p>
+                            </ng-template>
+                        </ng-template>
+                    </ng-container>
+
+                    <!-- ⚡ Optimisation tab -->
+                    <ng-container *ngIf="validationActiveTab==='optimization'">
+
+                        <!-- Running state -->
+                        <div *ngIf="isRunningOptimization" class="rounded-xl bg-violet-50 border border-violet-200 p-4 space-y-3">
+                            <div class="flex items-center gap-3">
+                                <span class="h-5 w-5 animate-spin rounded-full border-2 border-violet-600 border-t-transparent flex-shrink-0"></span>
+                                <span class="text-sm font-semibold text-violet-800">Optuna optimisation running…</span>
+                                <span class="ml-auto text-sm font-bold text-violet-700">{{ optimizationProgress }}%</span>
+                            </div>
+                            <div class="h-2 rounded-full bg-violet-200 overflow-hidden">
+                                <div class="h-full rounded-full bg-violet-600 transition-all duration-300" [style.width]="optimizationProgress + '%'"></div>
+                            </div>
+                            <!-- Live logs -->
+                            <div class="rounded-lg bg-slate-900 p-3 max-h-40 overflow-y-auto font-mono text-xs text-green-400 space-y-0.5">
+                                <div *ngFor="let line of optimizationLogs">{{ line }}</div>
+                            </div>
+                        </div>
+
+                        <!-- No results yet (and not running) -->
+                        <div *ngIf="!isRunningOptimization && !optimizationResults" class="rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 border border-violet-200 p-6 text-center">
+                            <div class="text-4xl mb-3">⚡</div>
+                            <p class="text-sm font-semibold text-violet-800 mb-2">Optuna Hyperparameter Search</p>
+                            <p class="text-xs text-violet-600 mb-4">Bayesian optimisation (TPE, 12 trials × 3 models) to maximise AUROC for rare cell detection. Typical runtime: 1–3 min.</p>
+                            <button (click)="runOptimization()" [disabled]="!selectedPreprocessedPath"
+                                class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition-all hover:from-violet-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                                ⚡ Run Optuna Optimisation
+                            </button>
+                        </div>
+
+                        <!-- Results -->
+                        <div *ngIf="optimizationResults && !isRunningOptimization" class="space-y-4">
+
+                            <!-- Header summary -->
+                            <div class="rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200 p-4 flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-bold text-violet-800">Optimisation Complete</p>
+                                    <p class="text-xs text-violet-600">{{ optimizationResults.n_trials }} trials × 3 models · {{ optimizationResults.total_time_seconds }}s · Target cluster: {{ optimizationResults.target_cluster }}</p>
+                                </div>
+                                <button (click)="runOptimization()"
+                                    class="rounded-lg border border-violet-300 bg-white px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-50">
+                                    Re-run
+                                </button>
+                            </div>
+
+                            <!-- Before / After comparison chart -->
+                            <div *ngIf="optimizationResults.comparison_chart_png" class="rounded-xl overflow-hidden border border-slate-200">
+                                <p class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border-b border-slate-200">
+                                    Before vs After — AUROC · F1 · Precision · Recall
+                                </p>
+                                <img [src]="'data:image/png;base64,' + optimizationResults.comparison_chart_png"
+                                     alt="Optuna before/after comparison" class="w-full h-auto">
+                            </div>
+
+                            <!-- Before / After comparison table -->
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-xs">
+                                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide">
+                                        <tr>
+                                            <th class="px-3 py-2 text-left">Model</th>
+                                            <th class="px-3 py-2 text-center">AUROC Before</th>
+                                            <th class="px-3 py-2 text-center">AUROC After</th>
+                                            <th class="px-3 py-2 text-center">Δ AUROC</th>
+                                            <th class="px-3 py-2 text-center">F1 Before</th>
+                                            <th class="px-3 py-2 text-center">F1 After</th>
+                                            <th class="px-3 py-2 text-center">Δ F1</th>
+                                            <th class="px-3 py-2 text-center">Trials</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr *ngFor="let row of optimizationResults.summary" class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-semibold text-slate-700">{{ row.model }}</td>
+                                            <td class="px-3 py-2 text-center text-slate-500">{{ vFmt(row.before_auroc) }}</td>
+                                            <td class="px-3 py-2 text-center font-semibold" [ngClass]="vMetricColor(row.after_auroc)">{{ vFmt(row.after_auroc) }}</td>
+                                            <td class="px-3 py-2 text-center" [ngClass]="deltaClass(row.delta_auroc)">{{ deltaLabel(row.delta_auroc) }}</td>
+                                            <td class="px-3 py-2 text-center text-slate-500">{{ vFmt(row.before_f1) }}</td>
+                                            <td class="px-3 py-2 text-center font-semibold" [ngClass]="vMetricColor(row.after_f1)">{{ vFmt(row.after_f1) }}</td>
+                                            <td class="px-3 py-2 text-center" [ngClass]="deltaClass(row.delta_f1)">{{ deltaLabel(row.delta_f1) }}</td>
+                                            <td class="px-3 py-2 text-center text-slate-400">{{ row.n_trials || '—' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Optimised parameters per model -->
+                            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                <div *ngFor="let row of optimizationResults.summary" class="rounded-xl border border-slate-200 bg-white p-3">
+                                    <p class="text-xs font-bold text-slate-700 mb-2">{{ row.model }}</p>
+                                    <div *ngIf="row.n_trials > 0; else noTuning">
+                                        <div *ngFor="let param of row.best_params | keyvalue" class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-500 font-mono">{{ param.key }}</span>
+                                            <span class="font-semibold text-slate-800">{{ $any(param.value) | number:'1.0-4' }}</span>
+                                        </div>
+                                    </div>
+                                    <ng-template #noTuning>
+                                        <p class="text-xs text-slate-400 italic">Not tuned (DNN training cost too high for quick cycles)</p>
+                                    </ng-template>
+                                </div>
+                            </div>
+
+                            <!-- Logs -->
+                            <details class="group">
+                                <summary class="cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-700 select-none flex items-center gap-1">
+                                    <svg class="h-3.5 w-3.5 transition-transform group-open:rotate-90" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5l8 7-8 7z"/></svg>
+                                    Show optimisation log
+                                </summary>
+                                <div class="mt-2 rounded-lg bg-slate-900 p-3 max-h-40 overflow-y-auto font-mono text-xs text-green-400 space-y-0.5">
+                                    <div *ngFor="let line of optimizationLogs">{{ line }}</div>
+                                </div>
+                            </details>
+
+                        </div>
+                    </ng-container>
+
+                    <!-- Comprehensive Summary Plot (always shown below tabs, except summary & optimization) -->
+                    <div *ngIf="validationResults.comprehensive_summary_png && validationActiveTab !== 'summary' && validationActiveTab !== 'optimization'"
+                         class="rounded-xl overflow-hidden border border-slate-200 mt-2">
+                        <p class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border-b border-slate-200">
+                            Comprehensive Validation Summary (3×3 UMAP Grid)
+                        </p>
+                        <img [src]="'data:image/png;base64,' + validationResults.comprehensive_summary_png"
+                             alt="Comprehensive Summary" class="w-full h-auto">
+                    </div>
+
+                        </div><!-- end all-models details body -->
+                    </details>
+
+                </ng-container>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<!-- Bottom Action Bar -->
+<footer class="sticky bottom-0 z-20 border-t border-slate-200 bg-white/80 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3">
+        <div class="text-xs text-slate-500">Status: {{ isRunning ? 'Running analysis...' : 'Idle' }}</div>
+        <div class="flex items-center gap-2">
+            <button
+                class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">Re-run</button>
+            <button class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">Save
+                Results</button>
+            <button class="rounded-xl bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-black">Export
+                Report</button>
+            <button (click)="openAgent()"
+                class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">💬 Chat with
+                Agent</button>
+        </div>
+    </div>
+</footer>
+
+<!-- Agent Drawer -->
+<div *ngIf="showAgent" class="fixed inset-0 z-40 flex">
+    <div class="h-full w-full bg-black/30" (click)="closeAgent()"></div>
+    <div class="ml-auto flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
+        <div class="flex flex-shrink-0 items-center justify-between border-b border-slate-200 p-4">
+            <div class="flex items-center gap-2">
+                <div class="h-5 w-5">{{ hasResults ? '�' : '�💬' }}</div>
+                <h3 class="text-sm font-semibold">{{ hasResults ? 'Result Analysis' : 'Preprocessing Assistant' }}</h3>
+                <span *ngIf="hasResults" class="rounded-full bg-green-100 text-green-700 px-2 py-1 text-xs font-medium">Complete</span>
+            </div>
+            <button (click)="closeAgent()"
+                class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs hover:bg-slate-50">Close</button>
+        </div>
+        <div class="flex flex-1 flex-col gap-3 overflow-auto p-4 text-sm">
+            <!-- Loading state -->
+            <div *ngIf="agentProcessing" class="rounded-xl bg-blue-50 p-4 text-center">
+                <div class="flex items-center justify-center gap-2 text-blue-700">
+                    <div class="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
+                    <span>{{ hasResults ? 'Analyzing your results and generating insights...' : 'Analyzing your dataset for preprocessing recommendations...' }}</span>
+                </div>
+            </div>
+
+            <!-- Agent response -->
+            <div *ngIf="agentResponse && !agentProcessing" class="rounded-xl bg-white border border-slate-200 p-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0 text-xl">🤖</div>
+                    <div class="flex-1" [innerHTML]="agentResponse"></div>
+                </div>
+            </div>
+
+            <!-- Initial prompt when no response yet -->
+            <div *ngIf="!agentResponse && !agentProcessing" class="rounded-xl p-4" 
+                 [ngClass]="hasResults ? 'bg-green-50 text-green-700' : 'bg-teal-50 text-teal-700'">
+                <div class="flex items-start gap-2">
+                    <div class="flex-shrink-0 text-lg">{{ hasResults ? '📊' : '🤖' }}</div>
+                    <div>
+                        <p class="font-semibold mb-2">{{ hasResults ? 'Analysis Results Interpreter' : 'Preprocessing Parameter Assistant' }}</p>
+                        <p *ngIf="!hasResults">I'll analyze your dataset and recommend optimal preprocessing parameters for single-cell RNA-seq analysis.</p>
+                        <p *ngIf="hasResults">I'll provide detailed insights and interpretation of your CellTypist analysis results, including biological significance and recommendations.</p>
+                        <p class="mt-2 text-sm">
+                            <span *ngIf="!hasResults">Current data: {{ datasetName ? (cells?.toLocaleString() + ' cells, ' + genes?.toLocaleString() + ' genes') : 'No dataset uploaded' }}</span>
+                            <span *ngIf="hasResults">Analysis complete: {{ analysisResults.rareClusters }} rare clusters found ({{ analysisResults.rarePercentage }}%)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex-shrink-0 border-t border-slate-200 p-3 space-y-2">
+
+            <!-- Optuna Optimise button — shown when validation results are available -->
+            <div *ngIf="validationResults" class="rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200 p-3">
+                <p class="text-xs font-semibold text-violet-800 mb-1.5">🚀 AI-Powered Hyperparameter Optimisation</p>
+                <p class="text-xs text-violet-600 mb-2">Run Optuna (12 trials × 3 models) to find optimal parameters and improve rare-cell detection.</p>
+                <button (click)="runOptimization()" [disabled]="isRunningOptimization"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow transition-all hover:from-violet-700 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span *ngIf="!isRunningOptimization">⚡ Optimise with Optuna</span>
+                    <span *ngIf="isRunningOptimization" class="flex items-center gap-2">
+                        <span class="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                        Optimising… {{ optimizationProgress }}%
+                    </span>
+                </button>
+                <p *ngIf="optimizationResults" class="mt-1.5 text-xs text-emerald-600 text-center">✅ Done — see Optimization tab</p>
+            </div>
+
+            <div *ngIf="agentResponse && !agentProcessing" class="flex items-center gap-2">
+                <button (click)="applyAgentRecommendations()"
+                    class="flex-1 rounded-lg bg-teal-600 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-700">
+                    Apply Recommendations
+                </button>
+                <button (click)="openAgent()"
+                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">
+                    Re-analyze
+                </button>
+            </div>
+            <div class="flex items-center gap-2">
+                <input placeholder="Ask about preprocessing parameters..."
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" 
+                    [disabled]="agentProcessing" />
+                <button [disabled]="agentProcessing"
+                    class="rounded-lg bg-slate-600 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">
+                    Ask
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Agent Panel Component -->
+<app-ai-agent-panel 
+    [isOpen]="aiPanelOpen"
+    [recommendations]="aiRecommendations"
+    [currentStage]="currentWorkflowStage">
+</app-ai-agent-panel>

@@ -1,0 +1,42 @@
+// App component styles with Tailwind and SCSS
+.custom-card {
+  @apply bg-white rounded-lg shadow-xl p-8 max-w-md mx-4;
+  
+  // Custom SCSS with Tailwind's @apply directive
+  &:hover {
+    @apply shadow-2xl transform scale-105;
+    transition: all 0.3s ease-in-out;
+  }
+  
+  .title {
+    @apply text-3xl font-bold text-gray-800 mb-4;
+    
+    // Pure SCSS nested styles
+    &::after {
+      content: ' ✨';
+      opacity: 0.7;
+    }
+  }
+  
+  .description {
+    @apply text-gray-600 mb-6;
+    line-height: 1.6;
+  }
+  
+  .btn-primary {
+    @apply bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded;
+    transition: all 0.3s ease;
+    
+    &:active {
+      @apply transform scale-95;
+    }
+  }
+}
+
+// Custom SCSS variables and mixins with Tailwind
+$primary-gradient: linear-gradient(135deg, theme('colors.blue.500'), theme('colors.purple.600'));
+
+.hero-section {
+  @apply min-h-screen flex items-center justify-center;
+  background: $primary-gradient;
+}
