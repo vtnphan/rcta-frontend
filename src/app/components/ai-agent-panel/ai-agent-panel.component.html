@@ -23,7 +23,7 @@
           </div>
           <div>
             <h3 class="text-lg font-bold text-white">AI Agent</h3>
-            <p class="text-xs text-purple-100">8 Tools • Real-time Support</p>
+            <p class="text-xs text-purple-100">6 Tools • Real-time Support</p>
           </div>
         </div>
         <button (click)="togglePanel()"
@@ -56,7 +56,7 @@
           <span>🎯</span> Workflow Progress
         </h4>
         <div class="space-y-2">
-          <div *ngFor="let stage of ['upload', 'preprocessing', 'qc', 'annotation', 'uncertainty', 'validation']"
+          <div *ngFor="let stage of ['upload', 'preprocessing', 'qc', 'annotation', 'validation']"
                class="flex items-center gap-2">
             <div class="flex h-6 w-6 items-center justify-center rounded-full text-xs"
                  [ngClass]="{
@@ -154,30 +154,8 @@
               </div>
             </div>
 
-            <!-- Uncertainty Analysis (Tool 4) -->
+            <!-- Validation Strategy (Tool 4) -->
             <div *ngIf="rec.toolNumber === 4 && rec.recommendations">
-              <div class="rounded-lg bg-white/60 p-3 text-xs">
-                <p class="mb-2 font-medium text-green-800">Uncertainty Detected:</p>
-                <div class="space-y-2">
-                  <div *ngIf="rec.recommendations.low_confidence_cells" class="flex items-center justify-between">
-                    <span class="text-gray-600">Low confidence cells:</span>
-                    <span class="rounded-full bg-orange-100 px-2 py-1 text-orange-700 font-semibold">
-                      {{ rec.recommendations.low_confidence_cells }}
-                    </span>
-                  </div>
-                  <div *ngIf="rec.recommendations.method_conflicts" class="flex items-center justify-between">
-                    <span class="text-gray-600">Method conflicts:</span>
-                    <span class="rounded-full bg-red-100 px-2 py-1 text-red-700 font-semibold">
-                      {{ rec.recommendations.method_conflicts }}
-                    </span>
-                  </div>
-                  <p class="mt-2 text-gray-600">{{ rec.recommendations.analysis }}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Validation Strategy (Tool 5) -->
-            <div *ngIf="rec.toolNumber === 5 && rec.recommendations">
               <div class="rounded-lg bg-white/60 p-3 text-xs">
                 <p class="mb-2 font-medium text-green-800">Validation Strategy:</p>
                 <ul class="space-y-1 text-gray-700">
@@ -192,82 +170,8 @@
               </div>
             </div>
 
-            <!-- Cell Type Context (Tool 6) -->
-            <div *ngIf="rec.toolNumber === 6 && rec.recommendations && rec.recommendations.contexts">
-              <div class="rounded-lg bg-white/60 p-3 text-xs space-y-3">
-                <div class="flex items-center justify-between mb-2">
-                  <p class="font-medium text-green-800">🧬 Biological Context</p>
-                  <span *ngIf="rec.recommendations.tissue !== 'unknown'" 
-                        class="rounded-full bg-purple-100 px-2 py-0.5 text-purple-700 text-xs">
-                    {{ rec.recommendations.tissue }}
-                  </span>
-                </div>
-                
-                <!-- Cell Type Contexts -->
-                <div *ngFor="let ctx of rec.recommendations.contexts; let i = index" 
-                     class="border-l-4 border-purple-400 bg-white rounded-r-lg p-3 space-y-2">
-                  
-                  <!-- Cell Type Name -->
-                  <div class="flex items-start justify-between">
-                    <h6 class="font-bold text-purple-900 text-sm">{{ ctx.cell_type }}</h6>
-                    <span class="text-xs text-gray-400">#{{ i + 1 }}</span>
-                  </div>
-                  
-                  <!-- Description -->
-                  <p class="text-gray-700 leading-relaxed">{{ ctx.description }}</p>
-                  
-                  <!-- Expected Frequency -->
-                  <div *ngIf="ctx.expected_frequency" class="flex items-center gap-2 text-xs">
-                    <span class="text-gray-500">📊 Frequency:</span>
-                    <span class="font-medium text-indigo-700">{{ ctx.expected_frequency }}</span>
-                  </div>
-                  
-                  <!-- Canonical Markers -->
-                  <div *ngIf="ctx.canonical_markers && ctx.canonical_markers.length > 0" class="space-y-1">
-                    <p class="text-gray-500 font-medium">🔬 Canonical Markers:</p>
-                    <div class="flex flex-wrap gap-1">
-                      <span *ngFor="let marker of ctx.canonical_markers"
-                            class="rounded-full bg-indigo-100 px-2 py-0.5 text-indigo-800 font-mono text-xs font-semibold">
-                        {{ marker }}
-                      </span>
-                    </div>
-                  </div>
-                  
-                  <!-- Key Functions -->
-                  <div *ngIf="ctx.key_functions && ctx.key_functions.length > 0" class="space-y-1">
-                    <p class="text-gray-500 font-medium">⚙️ Key Functions:</p>
-                    <ul class="space-y-0.5 pl-4">
-                      <li *ngFor="let func of ctx.key_functions" 
-                          class="text-gray-700 text-xs list-disc">
-                        {{ func }}
-                      </li>
-                    </ul>
-                  </div>
-                  
-                  <!-- Biological Significance -->
-                  <div *ngIf="ctx.biological_significance && ctx.biological_significance.length > 0" 
-                       class="rounded-lg bg-green-50 p-2 border border-green-200">
-                    <p class="text-green-700 font-medium mb-1">💡 Significance:</p>
-                    <ul class="space-y-0.5 pl-4">
-                      <li *ngFor="let sig of ctx.biological_significance" 
-                          class="text-green-800 text-xs list-disc">
-                        {{ sig }}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                
-                <!-- Summary Footer -->
-                <div class="mt-3 pt-2 border-t border-gray-200 text-center text-gray-500">
-                  <span class="text-xs">
-                    {{ rec.recommendations.contexts.length }} cell type{{ rec.recommendations.contexts.length !== 1 ? 's' : '' }} analyzed
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Workflow Optimization (Tool 7) -->
-            <div *ngIf="rec.toolNumber === 7 && rec.recommendations">
+            <!-- Workflow Optimization (Tool 5) -->
+            <div *ngIf="rec.toolNumber === 5 && rec.recommendations">
               <div class="rounded-lg bg-white/60 p-3 text-xs">
                 <p class="mb-2 font-medium text-green-800">Next Steps:</p>
                 <ol class="space-y-1 text-gray-700 list-decimal list-inside">
@@ -279,8 +183,8 @@
               </div>
             </div>
 
-            <!-- LLM Cluster Annotation (Tool 8) -->
-            <div *ngIf="rec.toolNumber === 8 && rec.recommendations">
+            <!-- LLM Cluster Annotation (Tool 6) -->
+            <div *ngIf="rec.toolNumber === 6 && rec.recommendations">
               <div class="rounded-lg bg-white/60 p-3 text-xs space-y-3">
 
                 <!-- Error fallback -->
@@ -328,7 +232,7 @@
           <span>🔧</span> AI Tools Status
         </h4>
         <div class="grid grid-cols-2 gap-2">
-          <div *ngFor="let tool of [1, 2, 3, 4, 5, 6, 7, 8]"
+          <div *ngFor="let tool of [1, 2, 3, 4, 5, 6]"
                (click)="selectTool(tool)"
                class="cursor-pointer rounded-lg border-2 p-3 transition-all"
                [ngClass]="{
@@ -389,7 +293,7 @@
         </h4>
         <p class="text-xs text-blue-700 leading-relaxed">
           The AI Agent monitors your analysis workflow in real-time, providing intelligent recommendations at each step. 
-          All 7 tools work together to ensure optimal results and guide you through uncertainty.
+          All 6 tools work together to ensure optimal results at each stage of your analysis.
         </p>
         <div class="mt-3 rounded-lg bg-white/60 p-2">
           <p class="text-xs text-blue-600">

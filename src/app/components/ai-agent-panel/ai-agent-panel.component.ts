@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 export interface AIRecommendation {
   tool: string;
   toolNumber: number;
-  stage: 'preprocessing' | 'qc' | 'annotation' | 'uncertainty' | 'validation' | 'context' | 'workflow' | 'annotation_llm';
+  stage: 'preprocessing' | 'qc' | 'annotation' | 'validation' | 'workflow' | 'annotation_llm';
   status: 'pending' | 'active' | 'completed';
   recommendations: any;
   timestamp?: string;
@@ -27,11 +27,9 @@ export class AIAgentPanelComponent {
     1: { name: 'Preprocessing Parameters', icon: '⚙️', status: 'pending', stage: 'preprocessing' },
     2: { name: 'QC Interpretation', icon: '📊', status: 'pending', stage: 'qc' },
     3: { name: 'Model Recommendation', icon: '🤖', status: 'pending', stage: 'annotation' },
-    4: { name: 'Uncertainty Analysis', icon: '❓', status: 'pending', stage: 'uncertainty' },
-    5: { name: 'Validation Strategy', icon: '✅', status: 'pending', stage: 'validation' },
-    6: { name: 'Cell Type Context', icon: '🧬', status: 'pending', stage: 'context' },
-    7: { name: 'Workflow Optimization', icon: '🎯', status: 'pending', stage: 'workflow' },
-    8: { name: 'LLM Cluster Annotation', icon: '🔬', status: 'pending', stage: 'annotation_llm' }
+    4: { name: 'Validation Strategy', icon: '✅', status: 'pending', stage: 'validation' },
+    5: { name: 'Workflow Optimization', icon: '🎯', status: 'pending', stage: 'workflow' },
+    6: { name: 'LLM Cluster Annotation', icon: '🔬', status: 'pending', stage: 'annotation_llm' }
   };
   
   selectedTool: number | null = null;
@@ -72,9 +70,7 @@ export class AIAgentPanelComponent {
       'preprocessing': '⚙️',
       'qc': '📊',
       'annotation': '🤖',
-      'uncertainty': '❓',
       'validation': '✅',
-      'context': '🧬',
       'workflow': '🎯',
       'complete': '🎉'
     };
@@ -88,9 +84,7 @@ export class AIAgentPanelComponent {
       'qc': 'Quality Control',
       'annotation': 'Cell Type Annotation',
       'annotation_llm': 'LLM Annotation',
-      'uncertainty': 'Uncertainty Analysis',
       'validation': 'Validation',
-      'context': 'Biological Context',
       'workflow': 'Workflow Optimization',
       'complete': 'Analysis Complete'
     };

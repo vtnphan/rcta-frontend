@@ -36,7 +36,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
   // AI Agent Panel state
   aiPanelOpen = true;
   aiRecommendations: AIRecommendation[] = [];
-  currentWorkflowStage: 'upload' | 'preprocessing' | 'qc' | 'annotation' | 'uncertainty' | 'validation' | 'context' | 'workflow' | 'complete' = 'upload';
+  currentWorkflowStage: 'upload' | 'preprocessing' | 'qc' | 'annotation' | 'validation' | 'workflow' | 'complete' = 'upload';
   
   // Current dataset
   currentDatasetId?: string;
@@ -142,7 +142,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
   isInterpretingMarkers = false;
   showOtherModels = false;
 
-  // ── LLM Cluster Annotation (Tool 8) ──────────────────────────────────
+  // ── LLM Cluster Annotation (Tool 6) ──────────────────────────────────
   clusterAnnotations: { [cluster: string]: string } = {};
   isAnnotatingClusters = false;
 
@@ -442,22 +442,13 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       
       console.log('Cell type details:', this.cellTypeDetails);
       
-      // Call AI tools for uncertainty, validation, and context
-      const cellTypesList = this.cellTypeDetails.map(ct => ct.name);
-      this.callAITool4UncertaintyAnalysis({
-        confidence_scores: predictions.confidence_scores || {},
-        cell_type_distribution: predictions.cell_type_counts
-      }).catch(err => console.error('AI Tool 4 failed:', err));
-      
+      // Call AI tools for validation and workflow
       this.callAITool5ValidationStrategy({
         n_rare_cells: predictions.rare_cell_types ? Object.keys(predictions.rare_cell_types).length : 0
-      }).catch(err => console.error('AI Tool 5 failed:', err));
-      
-      this.callAITool6CellTypeContext(cellTypesList.slice(0, 5))
-        .catch(err => console.error('AI Tool 6 failed:', err));
-      
+      }).catch(err => console.error('AI Tool 4 failed:', err));
+
       this.callAITool7WorkflowOptimization()
-        .catch(err => console.error('AI Tool 7 failed:', err));
+        .catch(err => console.error('AI Tool 5 failed:', err));
       
       this.currentWorkflowStage = 'complete';
       
@@ -514,7 +505,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
             next: (data: any) => {
               this.novelMarkers = data.marker_genes || {};
               // Trigger LLM annotation once markers are ready
-              this.callAITool8ClusterAnnotation().catch((e: any) => console.error('Tool 8:', e));
+              this.callAITool8ClusterAnnotation().catch((e: any) => console.error('Tool 6:', e));
             },
             error: (err: any) => console.warn('Could not load novel markers:', err)
           });
@@ -598,7 +589,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       this.logLines.push(`✅ Novel detection complete: ${result.novel_cells_count} novel cells in ${result.n_novel_components} components`);
       this.activeTab = 'novel';
       // Trigger LLM annotation with whatever rare data is already available
-      this.callAITool8ClusterAnnotation().catch((e: any) => console.error('Tool 8:', e));
+      this.callAITool8ClusterAnnotation().catch((e: any) => console.error('Tool 6:', e));
     } catch (err: any) {
       this.logLines.push(`❌ Novel detection failed: ${err?.error?.detail || err?.message || 'Unknown error'}`);
     } finally {
@@ -623,7 +614,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       this.logLines.push(`✅ Rare detection complete: ${result.rare_cells_count} rare cells in ${result.validated_clusters} validated clusters`);
       this.activeTab = 'rare';
       // Trigger LLM annotation with whatever novel data is already available
-      this.callAITool8ClusterAnnotation().catch((e: any) => console.error('Tool 8:', e));
+      this.callAITool8ClusterAnnotation().catch((e: any) => console.error('Tool 6:', e));
     } catch (err: any) {
       this.logLines.push(`❌ Rare detection failed: ${err?.error?.detail || err?.message || 'Unknown error'}`);
     } finally {
@@ -1279,45 +1270,11 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     this.aiRecommendations.push(recommendation);
   }
   
-  // AI Tool 4: Uncertainty Interpretation
-  async callAITool4UncertaintyAnalysis(predictionData: any) {
-    const recommendation: AIRecommendation = {
-      tool: 'interpret_prediction_uncertainty',
-      toolNumber: 4,
-      stage: 'uncertainty',
-      status: 'active',
-      recommendations: null,
-      timestamp: new Date().toISOString()
-    };
-    
-    this.currentWorkflowStage = 'uncertainty';
-    
-    try {
-      const result = await firstValueFrom(
-        this.apiService.interpretUncertainty(predictionData)
-      );
-      
-      recommendation.recommendations = result;
-      recommendation.status = 'completed';
-      
-    } catch (error) {
-      console.error('AI Tool 4 error:', error);
-      recommendation.status = 'completed';
-      recommendation.recommendations = {
-        low_confidence_cells: 0,
-        method_conflicts: 0,
-        analysis: 'Analysis in progress. Uncertainty metrics will be calculated.'
-      };
-    }
-    
-    this.aiRecommendations.push(recommendation);
-  }
-  
-  // AI Tool 5: Validation Strategy
+  // AI Tool 4: Validation Strategy
   async callAITool5ValidationStrategy(uncertaintyMetrics: any) {
     const recommendation: AIRecommendation = {
       tool: 'suggest_validation_strategy',
-      toolNumber: 5,
+      toolNumber: 4,
       stage: 'validation',
       status: 'active',
       recommendations: null,
@@ -1335,7 +1292,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       recommendation.status = 'completed';
       
     } catch (error) {
-      console.error('AI Tool 5 error:', error);
+      console.error('AI Tool 4 error:', error);
       recommendation.status = 'completed';
       recommendation.recommendations = {
         steps: [
@@ -1350,70 +1307,11 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     this.aiRecommendations.push(recommendation);
   }
   
-  // AI Tool 6: Cell Type Context
-  async callAITool6CellTypeContext(cellTypes: string[]) {
-    const recommendation: AIRecommendation = {
-      tool: 'provide_cell_type_context',
-      toolNumber: 6,
-      stage: 'context',
-      status: 'active',
-      recommendations: null,
-      timestamp: new Date().toISOString()
-    };
-    
-    this.currentWorkflowStage = 'context';
-    console.log('🔍 Tool 6: Fetching biological context for cell types:', cellTypes);
-    
-    try {
-      const result = await firstValueFrom(
-        this.apiService.getCellTypeContext(cellTypes)
-      );
-      
-      console.log('✅ Tool 6: Cell type context received:', result);
-      console.log('✅ Tool 6: Contexts array:', result.contexts);
-      console.log('✅ Tool 6: Contexts length:', result.contexts?.length);
-      
-      // Format the response from backend API
-      // Backend returns: { status, tissue, contexts: [{cell_type, description, canonical_markers, ...}] }
-      recommendation.recommendations = {
-        status: result.status,
-        tissue: result.tissue || 'unknown',
-        contexts: result.contexts || []
-      };
-      // Keep status as 'active' so it shows in Active Recommendations section (not collapsed)
-      recommendation.status = 'active';
-      
-      console.log('✅ Tool 6: Final recommendation object:', recommendation);
-      
-    } catch (error) {
-      console.error('❌ Tool 6 error:', error);
-      // Keep status as 'active' even for errors so user can see what happened
-      recommendation.status = 'active';
-      recommendation.recommendations = {
-        status: 'error',
-        tissue: 'unknown',
-        contexts: cellTypes.slice(0, 3).map(ct => ({
-          cell_type: ct,
-          description: 'Unable to fetch biological context. The AI agent service may be unavailable.',
-          canonical_markers: [],
-          key_functions: [],
-          expected_frequency: 'Unknown',
-          biological_significance: ['Data unavailable - check backend connection']
-        }))
-      };
-    }
-    
-    this.aiRecommendations.push(recommendation);
-    console.log('🔍 Tool 6: Added to recommendations array');
-    console.log('🔍 Tool 6: Recommendation object:', recommendation);
-    console.log('🔍 Tool 6: Total recommendations now:', this.aiRecommendations.length);
-  }
-  
-  // AI Tool 7: Workflow Recommendations
+  // AI Tool 5: Workflow Optimization
   async callAITool7WorkflowOptimization() {
     const recommendation: AIRecommendation = {
       tool: 'recommend_analysis_workflow',
-      toolNumber: 7,
+      toolNumber: 5,
       stage: 'workflow',
       status: 'active',
       recommendations: null,
@@ -1434,7 +1332,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       recommendation.status = 'completed';
       
     } catch (error) {
-      console.error('AI Tool 7 error:', error);
+      console.error('AI Tool 5 error:', error);
       recommendation.status = 'completed';
       recommendation.recommendations = {
         next_steps: [
@@ -1462,14 +1360,8 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       case 'annotation':
         await this.callAITool3ModelRecommendation();
         break;
-      case 'uncertainty':
-        await this.callAITool4UncertaintyAnalysis(data);
-        break;
       case 'validation':
         await this.callAITool5ValidationStrategy(data);
-        break;
-      case 'context':
-        await this.callAITool6CellTypeContext(data);
         break;
       case 'workflow':
         await this.callAITool7WorkflowOptimization();
@@ -1477,7 +1369,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     }
   }
   
-  // AI Tool 8: LLM-Powered Cluster Annotation (GPT-4o + MyGene.info)
+  // AI Tool 6: LLM-Powered Cluster Annotation (GPT-4o + MyGene.info)
   async callAITool8ClusterAnnotation(): Promise<void> {
     if (this.isAnnotatingClusters) return;
 
@@ -1515,14 +1407,14 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
 
     const recommendation: AIRecommendation = {
       tool: 'annotate_cell_clusters',
-      toolNumber: 8,
+      toolNumber: 6,
       stage: 'annotation_llm' as any,
       status: 'active',
       recommendations: null,
       timestamp: new Date().toISOString()
     };
-    // Replace any prior Tool 8 entry
-    const existing = this.aiRecommendations.findIndex(r => r.toolNumber === 8);
+    // Replace any prior Tool 6 entry
+    const existing = this.aiRecommendations.findIndex(r => r.toolNumber === 6);
     if (existing >= 0) this.aiRecommendations.splice(existing, 1);
     this.aiRecommendations.push(recommendation);
 
@@ -1535,7 +1427,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       this.clusterAnnotations = result.annotations ?? {};
       this.logLines.push(`✅ LLM annotation complete: ${Object.keys(this.clusterAnnotations).length} clusters annotated`);
     } catch (err: any) {
-      console.error('AI Tool 8 error:', err);
+      console.error('AI Tool 6 error:', err);
       recommendation.status = 'active';
       recommendation.recommendations = {
         annotations: {},
